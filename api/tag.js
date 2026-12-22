@@ -25,7 +25,7 @@ async function askGemini(messages, deadline) {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2000 } }),
-      signal: AbortSignal.timeout(Math.min(18000, left))
+      signal: AbortSignal.timeout(Math.min(12000, left))
     });
     } catch (e) {
       // Slow or unreachable: try the next model.
