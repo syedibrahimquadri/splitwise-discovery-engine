@@ -133,7 +133,7 @@ $('go').onclick=async()=>{
 function bars(el,rows,max){$(el).innerHTML=rows.map(r=>'<div class="bar"><span>'+esc(r[0])+'</span><span>'+(r[1]!=null?'<i style="width:'+(100*r[1]/max)+'%"></i>':'')+(r[2]!=null?'<i class="b" style="width:'+(100*r[2]/max)+'%;margin-top:3px"></i>':'')+'</span><b>'+esc(r[3])+'</b></div>').join('')}
 function results(){
  const rev=D.filter(d=>d.src!=='YouTube'),prob=rev.filter(d=>d.step!=='N'),np=prob.filter(d=>!d.reasons.includes('X'));
- $('stats').innerHTML=[['28,320','posts collected'],['552','tagged by AI'],[prob.length+' of '+rev.length,'reviews describe a problem'],['1.5%','of reviews clearly Indian']].map(s=>'<div class="stat"><b>'+s[0]+'</b>'+s[1]+'</div>').join('');
+ $('stats').innerHTML=[['28,320','posts collected'],['552','tagged by AI (525 shown here; 27 off-topic YouTube comments left out)'],[prob.length+' of '+rev.length,'reviews describe a problem'],['1.5%','of reviews clearly Indian']].map(s=>'<div class="stat"><b>'+s[0]+'</b>'+s[1]+'</div>').join('');
  const S=['AD','SE','AG','PA','RE'];
  bars('steps',S.map(s=>{const a=prob.filter(d=>d.step===s).length,b=np.filter(d=>d.step===s).length;return[STEP[s],100*a/prob.length,100*b/np.length,Math.round(100*a/prob.length)+'% / '+Math.round(100*b/np.length)+'%']}),70);
  const rc={};rev.forEach(d=>d.reasons.forEach(r=>{if(r!=='pos')rc[r]=(rc[r]||0)+1}));
