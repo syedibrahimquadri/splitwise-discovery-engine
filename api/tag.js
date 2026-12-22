@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, SCHEMA, parseAndCheck, rules } from '../lib/engine.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-6';
-const GEMINI_MODELS = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
+const GEMINI_MODELS = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
 
 class GeminiError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
@@ -15,7 +15,8 @@ class GeminiError extends Error { constructor(status, msg) { super(msg); this.st
 async function askGemini(messages, deadline) {
   const contents = messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
   let last;
-  for (const model of GEMINI_MODELS) {
+  for (const [i, model] of GEMINI_MODELS.entries()) {
+    if (i > 0 && model === GEMINI_MODELS[i - 1]) await new Promise(ok => setTimeout(ok, 800)); // busy: wait, then try again
     const left = deadline - Date.now();
     if (left < 4000) break;
     let r;
@@ -40,7 +41,7 @@ async function askGemini(messages, deadline) {
     }
     let code = '';
     try { code = (await r.json()).error.status || ''; } catch (_) {}
-    last = new GeminiError(r.status, code);
+    if (!(last && r.status === 404)) last = new GeminiError(r.status, code); // keep the real cause, not a missing fallback model
     if (![404, 429, 500, 503].includes(r.status)) break;
   }
   throw last || new GeminiError(504, 'out of time');
