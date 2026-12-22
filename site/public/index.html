@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splitwise discovery engine</title>
+<meta name="description" content="An AI discovery engine that reads public posts about splitting expenses and finds where and why shared expenses stay unsettled.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#EAF6F6;--card:#fff;--ink:#10343B;--mut:#4E6B70;--teal:#0B6E73;--aqua:#85CED1;--chip:#F1F8F8;--line:#D3EEEF;--amber:#A04E00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif}
+header{background:var(--teal);color:#fff;padding:28px 16px 0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 8px;font-weight:600}
+header p{margin:0 0 18px;max-width:720px;color:#DDF3F3}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{border:0;border-radius:14px 14px 0 0;padding:12px 20px;font:600 16px Poppins,sans-serif;background:#0d5f63;color:#DDF3F3;cursor:pointer;min-height:48px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+section{padding:24px 0 60px}
+.card{background:var(--card);border-radius:24px;padding:20px;margin-bottom:16px}
+h2{font-size:24px;margin:0 0 6px;line-height:1.2}h3{font-size:18px;margin:0 0 8px}
+.mut{color:var(--mut)}
+textarea{width:100%;min-height:130px;font:16px Poppins,sans-serif;border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--chip);color:var(--ink)}
+.btn{border:0;border-radius:99px;min-height:48px;padding:0 24px;font:600 16px Poppins,sans-serif;background:var(--teal);color:#fff;cursor:pointer}
+.btn.alt{background:var(--chip);color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.tag{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:14px}
+.tag.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+dl{display:grid;grid-template-columns:9em 1fr;gap:6px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.bar i{display:block;height:22px;border-radius:8px;background:var(--teal)}
+.bar i.b{background:var(--aqua)}
+.bar b{font-weight:500;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:20px;padding:16px}.stat b{display:block;font-size:30px;line-height:1.1;color:var(--teal)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:s}
+.flow div{background:var(--card);border-radius:20px;padding:16px;position:relative}
+.flow div::before{counter-increment:s;content:counter(s);display:inline grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:600;margin-bottom:6px}
+.flow b{display:block;font-size:22px;color:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+select{font:15px Poppins,sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);padding:0 10px}
+.post{border-top:1px solid var(--line);padding:12px 0}.post p{margin:4px 0}
+.warn{background:#FFF4E5;border-left:5px solid var(--amber);border-radius:12px;padding:10px 14px;margin:10px 0}
+.ok{color:var(--teal);font-weight:600}.bad{color:var(--amber);font-weight:600}
+.hide{display:none}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.5em;font-size:14px}dl{grid-template-columns:7em 1fr}}
+</style></head><body>
+<header><div class="wrap">
+<h1>Why do shared expenses stay open?</h1>
+<p>An AI engine that reads public posts about splitting money (app reviews, YouTube comments) and finds where in the journey expenses get stuck. Built for a Splitwise growth case study. Results are preliminary until the hand-labelled check is complete.</p>
+<nav role="tablist"><button role="tab" data-t="try" aria-selected="true">Try it</button><button role="tab" data-t="res" aria-selected="false">Results</button><button role="tab" data-t="how" aria-selected="false">How it works</button></nav>
+</div></header>
+<main class="wrap">
+
+<section id="try">
+<div class="card">
+<h2>Paste a post about splitting money</h2>
+<p class="mut">The AI tags it: where it got stuck, why, which group, how it was settled. Messy text and Hinglish are fine. Or pick a sample.</p>
+<textarea id="txt" placeholder="Example: We came back from Goa 3 weeks ago and still nobody has settled. Splitwise says I owe 2,340 but I don't think that's right."></textarea>
+<div class="row"><button class="btn" id="go">Tag this post</button><button class="btn alt" id="sample">Use a sample post</button><span id="st" class="mut"></span></div>
+</div>
+<div class="grid2 hide" id="out">
+<div class="card"><h3>AI engine</h3><div id="ai"></div></div>
+<div class="card"><h3>Simple keyword rules (no AI)</h3><p class="mut">For comparison. This is what a non-AI version would say.</p><div id="rb"></div></div>
+</div>
+</section>
+
+<section id="res" class="hide">
+<div class="stats" id="stats"></div>
+<div class="grid2">
+<div class="card"><h2>Where expenses get stuck</h2><p class="mut">Share of posts with a problem, by step. Dark = all problems. Light = without the daily-limit complaints (a 2023 pricing change that floods 1-star reviews).</p><div id="steps"></div></div>
+<div class="card"><h2>Main reasons</h2><p class="mut">How many posts give each reason (one post can give more than one).</p><div id="reasons"></div></div>
+</div>
+<div class="card"><h2>Group types compared</h2><p class="mut">One post can name more than one group.</p><div class="scroll"><table id="groups"></table></div></div>
+<div class="card"><h2>Browse the tagged posts</h2>
+<div class="row"><select id="fStep" aria-label="Step"></select><select id="fReason" aria-label="Reason"></select><select id="fGroup" aria-label="Group"></select><select id="fSrc" aria-label="Source"></select><span id="fN" class="mut"></span></div>
+<div id="list"></div><div class="row"><button class="btn alt" id="more">Show more</button></div></div>
+</section>
+
+<section id="how" class="hide">
+<div class="card"><h2>The pipeline</h2><p class="mut">Each step shows how many posts went in.</p>
+<div class="flow">
+<div><b>28,320</b>Collected: 20,499 Splitwise reviews (Play + App Store, India), 7,816 YouTube comments from 85 Indian videos, 5 articles. Public pages only, no log-ins.</div>
+<div><b>3,639</b>Kept: posts that talk about the add-to-settle journey (word filter, 12+ words).</div>
+<div><b>552</b>AI-tagged: 500 reviews picked at random within each star rating, plus all 52 YouTube comments about group bills. Each gets a step, reason, group, method, trust and a quote.</div>
+<div><b>22</b>Checked: a hand-labelled golden set. How often the AI agrees with a person is being measured now.</div>
+<div><b>6</b>Compared: opportunity areas, ranked by how often they appear and whether the product is allowed to fix them.</div>
+</div></div>
+<div class="grid2">
+<div class="card"><h3>How the AI is kept honest</h3><ul>
+<li>Fixed list of codes. Any other code is rejected.</li>
+<li>The quote must appear word for word in the post. If not, the AI is asked once to fix it.</li>
+<li>If the answer is still broken, the page shows nothing from the AI and falls back to the simple rules.</li>
+<li>The post is treated as data, so instructions hidden in a post are ignored.</li>
+<li>Hinglish and other languages are read for meaning. Off-topic posts (personal loans, travel tips) are marked "not relevant".</li></ul></div>
+<div class="card"><h3>Two biases, and what we do about them</h3><ul>
+<li><b>Complainers are louder.</b> Daily-limit complaints are 30% of all reviews and 93% are 1 to 2 stars. Every count is shown with and without them, and the sample keeps the real star mix.</li>
+<li><b>Quiet settlers leave no trace.</b> Happy reviews are read as evidence of what works (for example, trips settled at the end). People who settle quietly, and people who owe, must come from interviews.</li>
+<li><b>Mostly global users.</b> Only 1.5% of reviews are clearly Indian, so YouTube comments are the main Indian voice.</li></ul></div>
+</div>
+<div class="card"><h3>Why AI and not keyword rules?</h3><p>Rules catch words, not meaning. "Paise wapas nahi diye" has no English keyword. "The app says I owe him, but he owes me" has no word like "wrong". Compare both on the Try it tab. Code: <a href="https://github.com/syedibrahimquadri/splitwise-discovery-engine">github.com/syedibrahimquadri/splitwise-discovery-engine</a>. Author: Syed Ibrahim Quadri.</p></div>
+</section>
+</main>
+<script>
+{
+const STEP={AD:'Adding the bill',SE:'Seeing who owes',AG:'Agreeing the amount',PA:'Paying',RE:'Marking it paid',N:'No problem',added:'Adding the bill',seen:'Seeing who owes',agreed:'Agreeing the amount',paid:'Paying',recorded:'Marking it paid',none:'No problem'};
+const RS={X:'Daily limit or paying for Pro',T1:'Doubts the maths or split',T2:'Disagrees who took part',T3:'Wants to see the bill',G2:"Can't see who owes whom",P1:'Not sure payment went through',P2:'Wants to pay in the app (UPI)',A1:'Someone forgot',A2:'Paid outside, not marked',S1:'Shy or awkward to ask',S2:'Expects others to remember',M1:'Short of money',M2:'Waiting for others',G1:'Waits for trip or month end',U1:'Too small, no deadline',B:'App bug or crash',F:'Hard to sign up or use',pos:'Happy story',other:'Something else'};
+const GR={TR:'Trip',FL:'Flatmates',CP:'Couple',FR:'Friends outing',FA:'Family',CO:'Colleagues',trip:'Trip',flat:'Flatmates',couple:'Couple',friends:'Friends outing',family:'Family',work:'Colleagues'};
+const SP={fast:'Fast (days)',slow:'Slow (weeks or more)',never:'Never settled',notsaid:'Not said'};
+const ME={upi:'UPI app',cash:'Cash',bank:'Bank / Venmo / PayPal',app:'Recorded in Splitwise',notsaid:'Not said'};
+const TRU={doubt:'Doubts the balance',trust:'Trusts the balance',notsaid:'Not said'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));['try','res','how'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t))});
+let D=[];
+const SAMPLES=['Goa trip ka hisaab 3 hafte se pending hai. Splitwise bolta hai mujhe 2340 dene hai but mujhe lagta hai cab wala bill do baar add ho gaya. Sab group pe chup hai.','I paid my flatmate back on GPay for the electricity bill but forgot to mark it in Splitwise, now it still shows I owe him and he keeps pointing at it.','Love this app, used it for our office team lunch every Friday, everyone settles the same day.','My friend borrowed 20k last year and is not returning my calls. What legal action can I take?'];
+let si=0;$('sample').onclick=()=>{$('txt').value=SAMPLES[si++%SAMPLES.length]};
+function list(arr,map){return arr&&arr.length?arr.map(x=>'<span class="tag">'+esc(map[x]||x)+'</span>').join(''):'<span class="mut">Not said</span>'}
+$('go').onclick=async()=>{
+ const text=$('txt').value.trim();if(text.length<5){$('st').textContent='Please paste a post first.';return}
+ $('st').textContent='Tagging…';$('go').disabled=true;
+ let r,j;try{r=await fetch('/api/tag',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});j=await r.json()}catch(e){j={error:'Could not reach the engine. Check your connection.'}}
+ $('go').disabled=false;$('st').textContent='';$('out').classList.remove('hide');
+ const b=j.baseline;
+ $('rb').innerHTML=b?'<dl><dt>Step</dt><dd>'+esc(STEP[b.step])+'</dd><dt>Reason</dt><dd>'+esc(RS[b.reason])+'</dd><dt>Group</dt><dd>'+list(b.groups,GR)+'</dd></dl>':'<p class="mut">No answer.</p>';
+ if(!j.tags){$('ai').innerHTML='<div class="warn">'+esc(j.error||'No answer.')+'</div>';return}
+ const t=j.tags;
+ if(!t.relevant){$('ai').innerHTML='<p><b>Not about sharing money with a group.</b> The engine leaves this post out of the counts.</p><p class="mut">Confidence: '+esc(t.confidence)+'</p>';return}
+ $('ai').innerHTML='<dl><dt>Stuck at</dt><dd><b>'+esc(STEP[t.step])+'</b></dd><dt>Main reason</dt><dd><b>'+esc(RS[t.reason])+'</b></dd><dt>Other reasons</dt><dd>'+list(t.other_reasons,RS)+'</dd><dt>Group</dt><dd>'+list(t.groups,GR)+'</dd><dt>Speed</dt><dd>'+esc(SP[t.speed])+'</dd><dt>Settled by</dt><dd>'+esc(ME[t.method])+'</dd><dt>Trust</dt><dd>'+esc(TRU[t.trust])+'</dd><dt>Indian user</dt><dd>'+(t.india?'Yes':'Not clear')+'</dd><dt>Unmet need</dt><dd>'+esc(t.unmet_need||'None said')+'</dd><dt>Quote</dt><dd>"'+esc(t.quote)+'" '+(t.quote_found?'<span class="ok">found in post</span>':'<span class="bad">not found word for word</span>')+'</dd><dt>Confidence</dt><dd>'+esc(t.confidence)+'</dd></dl>'+(t.issues.length?'<div class="warn">Quality check: '+esc(t.issues.join('; '))+'</div>':'<p class="ok">Passed all quality checks'+(j.retried?' after one fix':'')+'.</p>');
+};
+function bars(el,rows,max){$(el).innerHTML=rows.map(r=>'<div class="bar"><span>'+esc(r[0])+'</span><span>'+(r[1]!=null?'<i style="width:'+(100*r[1]/max)+'%"></i>':'')+(r[2]!=null?'<i class="b" style="width:'+(100*r[2]/max)+'%;margin-top:3px"></i>':'')+'</span><b>'+esc(r[3])+'</b></div>').join('')}
+function results(){
+ const rev=D.filter(d=>d.src!=='YouTube'),prob=rev.filter(d=>d.step!=='N'),np=prob.filter(d=>!d.reasons.includes('X'));
+ $('stats').innerHTML=[['28,320','posts collected'],['552','tagged by AI'],[prob.length+' of '+rev.length,'reviews describe a problem'],['1.5%','of reviews clearly Indian']].map(s=>'<div class="stat"><b>'+s[0]+'</b>'+s[1]+'</div>').join('');
+ const S=['AD','SE','AG','PA','RE'];
+ bars('steps',S.map(s=>{const a=prob.filter(d=>d.step===s).length,b=np.filter(d=>d.step===s).length;return[STEP[s],100*a/prob.length,100*b/np.length,Math.round(100*a/prob.length)+'% / '+Math.round(100*b/np.length)+'%']}),70);
+ const rc={};rev.forEach(d=>d.reasons.forEach(r=>{if(r!=='pos')rc[r]=(rc[r]||0)+1}));
+ const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,9);
+ bars('reasons',top.map(([k,v])=>[RS[k]||k,v,null,v+' posts']),top[0][1]);
+ const G=['TR','FR','FL','FA','CP','CO'];
+ $('groups').innerHTML='<tr><th>Group</th><th>Posts</th><th>Happy</th><th>Daily-limit complaint</th><th>Other problems</th></tr>'+G.map(g=>{const s=rev.filter(d=>d.groups.includes(g));const h=s.filter(d=>d.step==='N').length,x=s.filter(d=>d.reasons.includes('X')).length;return '<tr><td>'+GR[g]+'</td><td>'+s.length+'</td><td>'+h+' ('+Math.round(100*h/Math.max(1,s.length))+'%)</td><td>'+x+'</td><td>'+(s.length-h-x)+'</td></tr>'}).join('');
+ const opt=(id,label,map,keys)=>{$(id).innerHTML='<option value="">'+label+'</option>'+keys.map(k=>'<option value="'+k+'">'+esc(map[k]||k)+'</option>').join('');$(id).onchange=()=>{shown=15;browse()}};
+ opt('fStep','Any step',STEP,['AD','SE','AG','PA','RE','N']);opt('fReason','Any reason',RS,Object.keys(rc).concat('pos'));opt('fGroup','Any group',GR,G);opt('fSrc','Any source',{},['Play Store','App Store','YouTube']);
+ browse();
+}
+let shown=15;
+function browse(){
+ const f={s:$('fStep').value,r:$('fReason').value,g:$('fGroup').value,o:$('fSrc').value};
+ const L=D.filter(d=>(!f.s||d.step===f.s)&&(!f.r||d.reasons.includes(f.r))&&(!f.g||d.groups.includes(f.g))&&(!f.o||d.src===f.o));
+ $('fN').textContent=L.length+' posts';
+ $('list').innerHTML=L.slice(0,shown).map(d=>'<div class="post"><p class="mut">'+esc(d.src)+(d.stars?' · '+'★'.repeat(d.stars):'')+' · '+esc(d.date)+'</p><p>'+esc(d.text)+'</p><p><span class="tag on">'+esc(STEP[d.step])+'</span>'+d.reasons.map(r=>'<span class="tag">'+esc(RS[r]||r)+'</span>').join('')+d.groups.map(g=>'<span class="tag">'+esc(GR[g])+'</span>').join('')+'</p></div>').join('');
+ $('more').classList.toggle('hide',shown>=L.length);
+}
+$('more').onclick=()=>{shown+=15;browse()};
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;results()}).catch(()=>{$('stats').innerHTML='<div class="warn">Could not load the results data.</div>'});
+}
+</script>
+</body></html>

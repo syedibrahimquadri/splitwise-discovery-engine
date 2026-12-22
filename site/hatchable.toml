@@ -1,0 +1,3 @@
+[ai]
+required = true
+description = "The discovery engine uses an AI model to tag posts about shared expenses. Paste any supported AI key (Anthropic, OpenAI or Google)."
