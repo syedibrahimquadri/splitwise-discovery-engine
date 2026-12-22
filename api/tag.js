@@ -7,21 +7,30 @@ import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, SCHEMA, parseAndCheck, rules } from '../lib/engine.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-6';
-const GEMINI_MODELS = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ['gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+const GEMINI_MODELS = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
 
 class GeminiError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
 // Gemini (REST generateContent). Tries the next model if one is missing or out of free quota.
-async function askGemini(messages) {
+async function askGemini(messages, deadline) {
   const contents = messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
   let last;
   for (const model of GEMINI_MODELS) {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+    const left = deadline - Date.now();
+    if (left < 4000) break;
+    let r;
+    try {
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2000 } }),
-      signal: AbortSignal.timeout(45000)
+      signal: AbortSignal.timeout(Math.min(18000, left))
     });
+    } catch (e) {
+      // Slow or unreachable: try the next model.
+      last = new GeminiError(504, String(e && e.name || e));
+      continue;
+    }
     if (r.ok) {
       const j = await r.json();
       const c = (j.candidates || [])[0] || {};
@@ -30,9 +39,9 @@ async function askGemini(messages) {
       return { stop, text, model };
     }
     last = new GeminiError(r.status, (await r.text()).slice(0, 300));
-    if (![404, 429, 503].includes(r.status)) break;
+    if (![404, 429, 500, 503].includes(r.status)) break;
   }
-  throw last;
+  throw last || new GeminiError(504, 'out of time');
 }
 
 async function ask(client, messages) {
@@ -60,7 +69,8 @@ export default async function handler(req, res) {
   if (!useGemini && !process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'The AI key is not added yet.', baseline });
 
   const client = useGemini ? null : new Anthropic();
-  const call = msgs => useGemini ? askGemini(msgs) : ask(client, msgs);
+  const deadline = Date.now() + 52000; // Vercel stops the function at 60 s
+  const call = msgs => useGemini ? askGemini(msgs, deadline) : ask(client, msgs);
   try {
     const messages = [{ role: 'user', content: 'Post:\n"""\n' + text + '\n"""' }];
     let a = await call(messages);
@@ -75,7 +85,8 @@ export default async function handler(req, res) {
       const msgs = a.stop === 'end_turn'
         ? [...messages, { role: 'assistant', content: a.text }, { role: 'user', content: 'Fix these problems: ' + fix }]
         : messages;
-      const b = await call(msgs);
+      let b = { stop: 'error', text: '' };
+      try { b = await call(msgs); } catch (e) { if (!checked.ok) throw e; } // keep the first answer if the fix try fails
       const c2 = b.stop === 'end_turn' ? parseAndCheck(b.text, text) : { ok: false };
       if (c2.ok && (!checked.ok || c2.tags.issues.length <= checked.tags.issues.length)) checked = c2;
     }
@@ -84,6 +95,7 @@ export default async function handler(req, res) {
   } catch (e) {
     if (e instanceof GeminiError) {
       if (e.status === 400 || e.status === 401 || e.status === 403) return res.status(503).json({ error: 'The AI key is not valid. Showing the simple rules instead.', baseline });
+      if (e.status === 504) return res.status(504).json({ error: 'The AI took too long this time. Please press the button again.', baseline });
       if (e.status === 429) return res.status(429).json({ error: 'The free AI limit is used up for now. Please try again in a minute.', baseline });
       return res.status(502).json({ error: 'The AI service had a problem. Showing the simple rules instead.', baseline });
     }
