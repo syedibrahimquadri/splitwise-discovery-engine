@@ -38,7 +38,9 @@ async function askGemini(messages, deadline) {
       const stop = c.finishReason === 'MAX_TOKENS' ? 'max_tokens' : (c.finishReason === 'SAFETY' || !c.content) ? 'refusal' : 'end_turn';
       return { stop, text, model };
     }
-    last = new GeminiError(r.status, (await r.text()).slice(0, 300));
+    let code = '';
+    try { code = (await r.json()).error.status || ''; } catch (_) {}
+    last = new GeminiError(r.status, code);
     if (![404, 429, 500, 503].includes(r.status)) break;
   }
   throw last || new GeminiError(504, 'out of time');
@@ -97,7 +99,7 @@ export default async function handler(req, res) {
       if (e.status === 400 || e.status === 401 || e.status === 403) return res.status(503).json({ error: 'The AI key is not valid. Showing the simple rules instead.', baseline });
       if (e.status === 504) return res.status(504).json({ error: 'The AI took too long this time. Please press the button again.', baseline });
       if (e.status === 429) return res.status(429).json({ error: 'The free AI limit is used up for now. Please try again in a minute.', baseline });
-      return res.status(502).json({ error: 'The AI service had a problem. Showing the simple rules instead.', baseline });
+      return res.status(502).json({ error: 'The AI service had a problem. Showing the simple rules instead.', baseline, detail: e.status + ' ' + e.message });
     }
     if (e instanceof Anthropic.AuthenticationError) return res.status(503).json({ error: 'The AI key is not valid. Showing the simple rules instead.', baseline });
     if (e instanceof Anthropic.RateLimitError) return res.status(429).json({ error: 'Too many requests right now. Please try again in a minute.', baseline });
