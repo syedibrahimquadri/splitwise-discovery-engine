@@ -5,14 +5,14 @@ import { SYSTEM, parseAndCheck, rules } from 'lib/engine.js';
 export const methods = ['POST'];
 export const access = 'public';
 
-const MODELS = [undefined, 'haiku', 'gemini', 'gpt-mini'];
+const MODELS = ['haiku', 'gemini', 'gpt-mini'];
 
 async function callModel(messages) {
   let last;
   for (const model of MODELS) {
     try {
       const r = await ai.generateText({ purpose: 'tag-post', model, system: SYSTEM, messages, maxTokens: 600, signal: AbortSignal.timeout(45000) });
-      return { r, model: model || 'default' };
+      return { r, model };
     } catch (e) {
       last = e;
       const msg = String(e && e.message || e);
