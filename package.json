@@ -1,0 +1,9 @@
+{
+  "name": "splitwise-discovery-engine",
+  "private": true,
+  "type": "module",
+  "description": "Discovery engine for why shared expenses stay open. Author: Syed Ibrahim Quadri",
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  }
+}

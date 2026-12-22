@@ -2,159 +2,389 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Splitwise discovery engine</title>
 <meta name="description" content="An AI discovery engine that reads public posts about splitting expenses and finds where and why shared expenses stay unsettled.">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#EAF6F6;--card:#fff;--ink:#10343B;--mut:#4E6B70;--teal:#0B6E73;--aqua:#85CED1;--chip:#F1F8F8;--line:#D3EEEF;--amber:#A04E00}
+:root{color-scheme:light;--deep:#06343A;--deep2:#0A4A50;--teal:#0B6E73;--aqua:#85CED1;--mist:#EAF6F6;--ink:#10343B;--mut:#56737A;--line:#DCEFEF;--sun:#FFC145;--orange:#E8792B;--amber:#A04E00;--card:#fff;--r:26px;--sh:0 1px 2px rgba(6,52,58,.06),0 12px 32px -12px rgba(6,52,58,.18)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif}
-header{background:var(--teal);color:#fff;padding:28px 16px 0}
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-header .wrap{padding:0}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 8px;font-weight:600}
-header p{margin:0 0 18px;max-width:720px;color:#DDF3F3}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button{border:0;border-radius:14px 14px 0 0;padding:12px 20px;font:600 16px Poppins,sans-serif;background:#0d5f63;color:#DDF3F3;cursor:pointer;min-height:48px}
-nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
-section{padding:24px 0 60px}
-.card{background:var(--card);border-radius:24px;padding:20px;margin-bottom:16px}
-h2{font-size:24px;margin:0 0 6px;line-height:1.2}h3{font-size:18px;margin:0 0 8px}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--mist);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Poppins,Inter,sans-serif;letter-spacing:-.01em}
+a{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* hero */
+.hero{position:relative;background:radial-gradient(1200px 500px at 85% -10%,#138B90 0%,transparent 60%),radial-gradient(700px 400px at -10% 110%,#0E5E63 0%,transparent 60%),linear-gradient(160deg,var(--deep) 0%,var(--deep2) 100%);color:#fff;overflow:hidden;padding:34px 0 0}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,rgba(6,52,58,.35))}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px Poppins,sans-serif;color:#CFEDEE}
+.brand i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--sun),var(--orange));display:grid;place-items:center;color:var(--deep);font-style:normal;font-weight:800}
+.badge{margin-left:auto;font:500 13px Inter,sans-serif;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:99px;color:#E6F6F6}
+.hgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center;padding:30px 0 34px;position:relative;z-index:1}
+.hero h1{font-size:clamp(34px,5.6vw,60px);line-height:1.02;margin:0 0 16px;font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--sun),#FFD98A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:#CDEAEB;max-width:560px;margin:0 0 24px}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);border-radius:18px;padding:12px 16px;min-width:130px}
+.pill b{display:block;font:700 26px/1.1 Poppins,sans-serif;color:#fff}.pill span{font-size:13px;color:#BFE3E4}
+.scene{position:relative}
+.scene svg{width:100%;height:auto;display:block}
+/* tabs */
+.tabsbar{position:sticky;top:0;z-index:20;background:rgba(234,246,246,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;padding:10px 0;overflow-x:auto}
+.tabs button{flex:none;display:flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:0 20px;min-height:46px;font:600 15px Poppins,sans-serif;background:transparent;color:var(--mut);cursor:pointer;transition:.2s}
+.tabs button svg{width:18px;height:18px}
+.tabs button[aria-selected=true]{background:var(--deep);color:#fff;box-shadow:0 8px 20px -8px rgba(6,52,58,.6)}
+.tabs button:hover:not([aria-selected=true]){background:#fff;color:var(--ink)}
+section.tab{padding:34px 0 80px}
+.hide{display:none!important}
+.card{background:var(--card);border-radius:var(--r);padding:26px;box-shadow:var(--sh)}
+.kicker{font:600 13px Inter,sans-serif;color:var(--teal);margin:0 0 6px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px}
+h3{font-size:19px;margin:0 0 6px;line-height:1.25}
 .mut{color:var(--mut)}
-textarea{width:100%;min-height:130px;font:16px Poppins,sans-serif;border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--chip);color:var(--ink)}
-.btn{border:0;border-radius:99px;min-height:48px;padding:0 24px;font:600 16px Poppins,sans-serif;background:var(--teal);color:#fff;cursor:pointer}
-.btn.alt{background:var(--chip);color:var(--ink);border:2px solid var(--line)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.tag{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:14px}
-.tag.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-dl{display:grid;grid-template-columns:9em 1fr;gap:6px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
-.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
-.bar i{display:block;height:22px;border-radius:8px;background:var(--teal)}
-.bar i.b{background:var(--aqua)}
-.bar b{font-weight:500;text-align:right}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.stat{background:var(--card);border-radius:20px;padding:16px}.stat b{display:block;font-size:30px;line-height:1.1;color:var(--teal)}
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:s}
-.flow div{background:var(--card);border-radius:20px;padding:16px;position:relative}
-.flow div::before{counter-increment:s;content:counter(s);display:inline grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:600;margin-bottom:6px}
-.flow b{display:block;font-size:22px;color:var(--teal)}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
-.scroll{overflow-x:auto}
-select{font:15px Poppins,sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);padding:0 10px}
-.post{border-top:1px solid var(--line);padding:12px 0}.post p{margin:4px 0}
-.warn{background:#FFF4E5;border-left:5px solid var(--amber);border-radius:12px;padding:10px 14px;margin:10px 0}
-.ok{color:var(--teal);font-weight:600}.bad{color:var(--amber);font-weight:600}
-.hide{display:none}
-button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
-@media(max-width:600px){.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.5em;font-size:14px}dl{grid-template-columns:7em 1fr}}
+.g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.sp{height:20px}
+/* try */
+textarea{width:100%;min-height:170px;font:16px/1.55 Inter,sans-serif;border:2px solid var(--line);border-radius:20px;padding:16px;background:#F7FCFC;color:var(--ink);resize:vertical;transition:.2s}
+textarea:focus{outline:0;border-color:var(--aqua);box-shadow:0 0 0 5px rgba(133,206,209,.35);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px;transition:.15s}
+.chip:hover{border-color:var(--aqua);transform:translateY(-1px)}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.go{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:99px;min-height:54px;padding:0 28px;font:700 16px Poppins,sans-serif;background:linear-gradient(135deg,var(--teal),#0E8C92);color:#fff;cursor:pointer;box-shadow:0 12px 24px -10px rgba(11,110,115,.7);transition:.2s}
+.go:hover{transform:translateY(-2px)}.go:disabled{opacity:.6;transform:none}
+.go svg{width:20px;height:20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.count{margin-left:auto;font-size:13px;color:var(--mut)}
+.res{position:relative;overflow:hidden}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.f{background:#F4FAFA;border-radius:16px;padding:12px 14px}
+.f small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.f b{font:600 15px Poppins,sans-serif}
+.sk{height:14px;border-radius:8px;background:linear-gradient(90deg,#E3F2F2,#F4FAFA,#E3F2F2);background-size:200% 100%;animation:sh 1.6s infinite;margin-top:6px}
+@keyframes sh{to{background-position:-200% 0}}
+.mini{display:flex;align-items:center;margin:16px 0 6px}
+.mini span{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut);text-align:center;position:relative}
+.mini span::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.mini span:first-child::before{display:none}
+.mini i{width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid var(--line);z-index:1;display:grid;place-items:center;font-style:normal;font:700 13px Poppins,sans-serif;color:var(--mut)}
+.mini span.hit{color:var(--ink);font-weight:600}.mini span.hit i{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 0 0 6px rgba(232,121,43,.2)}
+.big{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#FFF3E6,#FFF9F0);border:1.5px solid #F7D2B0;border-radius:18px;padding:14px 16px;margin:10px 0}
+.big svg{flex:none;width:34px;height:34px}
+.big b{font:700 18px Poppins,sans-serif;display:block;line-height:1.2}
+blockquote{margin:12px 0 0;padding:14px 16px;border-radius:16px;background:var(--deep);color:#E8F7F7;font-style:italic;position:relative}
+.ok{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;color:#0B6E73;background:#E2F4F3;border-radius:99px;padding:4px 10px}
+.bad{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;color:var(--amber);background:#FFF0E2;border-radius:99px;padding:4px 10px}
+.note{border-radius:18px;padding:14px 16px;background:#FFF7EC;border:1.5px solid #F4D9B8;color:#6B3A00;display:flex;gap:12px;align-items:flex-start}
+.note svg{flex:none;width:22px;height:22px;margin-top:2px}
+.rules{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+.tag{display:inline-flex;align-items:center;background:#F1F8F8;border:1px solid var(--line);border-radius:99px;padding:3px 11px;margin:3px 5px 3px 0;font:500 13px Inter,sans-serif;color:var(--ink)}
+.tag.step{background:var(--deep);color:#fff;border-color:var(--deep)}
+.tag.warm{background:#FFF0E2;border-color:#F7D2B0;color:#7A3B00}
+/* results */
+.hl{background:linear-gradient(135deg,var(--deep),#0B5C61);color:#fff;border-radius:var(--r);padding:30px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;box-shadow:var(--sh)}
+.hl .num{font:800 clamp(54px,8vw,88px)/1 Poppins,sans-serif;background:linear-gradient(180deg,#fff,var(--aqua));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl h2{color:#fff}.hl p{color:#CDEAEB;margin:0}
+.toggle{display:inline-flex;align-items:center;gap:12px;cursor:pointer;user-select:none;font:600 14px Inter,sans-serif;background:#F1F8F8;border-radius:99px;padding:6px 14px 6px 6px;border:1.5px solid var(--line)}
+.toggle input{appearance:none;width:46px;height:28px;border-radius:99px;background:#C9DFE0;position:relative;cursor:pointer;transition:.2s;margin:0}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked{background:var(--teal)}.toggle input:checked::after{left:21px}
+.journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end;margin-top:22px}
+.st{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.col{width:100%;max-width:120px;height:230px;border-radius:22px;background:repeating-linear-gradient(135deg,#F1F8F8 0 8px,#EAF4F4 8px 16px);position:relative;overflow:hidden}
+.col i{position:absolute;left:0;right:0;bottom:0;border-radius:22px;background:linear-gradient(180deg,var(--aqua),var(--teal));transition:height .7s cubic-bezier(.2,.8,.2,1)}
+.col.top i{background:linear-gradient(180deg,#FFB067,var(--orange))}
+.col b{position:absolute;left:0;right:0;top:10px;font:800 22px Poppins,sans-serif;color:var(--deep);z-index:1}
+.st .ic{width:44px;height:44px;border-radius:14px;background:var(--mist);display:grid;place-items:center;color:var(--teal)}
+.st .ic svg{width:22px;height:22px}
+.st strong{font:600 14px/1.25 Poppins,sans-serif}.st small{color:var(--mut);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.rbar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;padding:7px 0}
+.rbar .t{font-size:14px;font-weight:500;line-height:1.3}
+.rbar .tr{height:14px;background:#EEF7F7;border-radius:99px;overflow:hidden}
+.rbar .tr i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .7s}
+.rbar .tr i.w{background:repeating-linear-gradient(135deg,var(--orange) 0 6px,#F09A55 6px 12px)}
+.rbar b{font:700 15px Poppins,sans-serif;text-align:right}
+.gcard{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+.gtop{display:flex;align-items:center;gap:12px}
+.gic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#E2F4F3,#F2FAFA);color:var(--teal)}
+.gic svg{width:24px;height:24px}
+.gtop h3{margin:0}.gtop small{color:var(--mut)}
+.ring{margin-left:auto;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:700 14px Poppins,sans-serif;color:var(--deep);position:relative}
+.ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+.ring span{position:relative}
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#EEF7F7}
+.stack i{display:block;height:100%}
+.gk{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}
+.gk span{display:inline-flex;align-items:center;gap:5px}.gk i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.gnote{font-size:14px;color:var(--ink);margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}
+select,input[type=search]{font:15px Inter,sans-serif;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:0 12px}
+input[type=search]{flex:1 1 220px}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+.post{background:#fff;border-radius:20px;padding:18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px;border-top:5px solid var(--aqua)}
+.post.prob{border-top-color:var(--orange)}
+.post .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);font-weight:600}
+.post .stars{color:#C77700;letter-spacing:1px}
+.post p{margin:0;font-size:15px}
+.morebtn{display:block;margin:20px auto 0;border:1.5px solid var(--line);background:#fff;border-radius:99px;min-height:48px;padding:0 26px;font:600 15px Poppins,sans-serif;color:var(--ink);cursor:pointer}
+/* how */
+.funnel{display:grid;gap:10px;margin-top:20px}
+.fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:center}
+.fbar{height:62px;border-radius:18px;display:flex;align-items:center;padding:0 18px;color:#fff;font:800 24px Poppins,sans-serif;background:linear-gradient(90deg,var(--deep),var(--teal));box-shadow:var(--sh);transition:width .8s}
+.fbar.l{background:linear-gradient(90deg,var(--teal),#3FA7AB)}.fbar.s{background:linear-gradient(90deg,var(--orange),#F2A05F)}
+.fs p{margin:0;font-size:15px}.fs p b{font-family:Poppins,sans-serif}
+.chk{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk .ic{flex:none;width:40px;height:40px;border-radius:13px;background:#E2F4F3;color:var(--teal);display:grid;place-items:center}
+.chk .ic svg{width:20px;height:20px}
+.chk p{margin:0;font-size:15px}.chk b{font-family:Poppins,sans-serif;font-weight:600}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.vs div{border-radius:18px;padding:16px;background:#F4FAFA}
+.vs div.a{background:linear-gradient(135deg,#E2F4F3,#F4FAFA);border:1.5px solid var(--aqua)}
+.vs small{font-weight:700;font-size:12px;color:var(--mut)}
+footer{background:var(--deep);color:#BFE3E4;padding:28px 0;font-size:14px}
+footer a{color:#fff}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+button:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (max-width:900px){.hgrid{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.scene{max-width:560px}}
+@media (max-width:600px){.wrap{padding:0 16px}.hero{padding-top:22px}.lead{font-size:16px}.pill{min-width:0;flex:1 1 40%}.pill b{font-size:22px}
+.card{padding:20px}.hl{grid-template-columns:1fr;padding:24px}.journey{gap:6px}.col{height:170px;border-radius:16px}.col i{border-radius:16px}.col b{font-size:15px}.st strong{font-size:12px}.st small{display:none}.st .ic{width:36px;height:36px}
+.rbar{grid-template-columns:minmax(0,1fr) 3em;gap:4px 10px}.rbar .tr{grid-column:1/-1;grid-row:2}.fields{grid-template-columns:1fr}.fs{grid-template-columns:1fr;gap:6px}.vs{grid-template-columns:1fr}.tabs button{padding:0 14px}.count{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
 </style></head><body>
-<header><div class="wrap">
-<h1>Why do shared expenses stay open?</h1>
-<p>An AI engine that reads public posts about splitting money (app reviews, YouTube comments) and finds where in the journey expenses get stuck. Built for a Splitwise growth case study. Results are preliminary until the hand-labelled check is complete.</p>
-<nav role="tablist"><button role="tab" data-t="try" aria-selected="true">Try it</button><button role="tab" data-t="res" aria-selected="false">Results</button><button role="tab" data-t="how" aria-selected="false">How it works</button></nav>
-</div></header>
+<header class="hero">
+<div class="wrap">
+<div class="brand"><i>₹</i>Splitwise discovery engine<span class="badge">Preliminary results · Dec 2026</span></div>
+<div class="hgrid">
+<div>
+<h1>Why do shared expenses <em>stay open?</em></h1>
+<p class="lead">An AI reader that goes through thousands of public posts about splitting money and finds where in the journey expenses get stuck, and why.</p>
+<div class="pills">
+<div class="pill"><b data-count="28320">28,320</b><span>public posts collected</span></div>
+<div class="pill"><b data-count="552">552</b><span>read closely by AI</span></div>
+<div class="pill"><b data-count="22">22</b><span>checked by hand</span></div>
+</div>
+</div>
+<div class="scene" aria-hidden="true">
+<svg viewBox="0 0 520 330" role="img">
+<defs><linearGradient id="road" x1="0" x2="1"><stop offset="0" stop-color="#0E5E63"/><stop offset="1" stop-color="#0B6E73"/></linearGradient>
+<linearGradient id="hot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB067"/><stop offset="1" stop-color="#E8792B"/></linearGradient></defs>
+<circle cx="430" cy="70" r="48" fill="#FFC145" opacity=".9"/><circle cx="430" cy="70" r="70" fill="#FFC145" opacity=".12"/>
+<path d="M0 250 C120 205 220 270 330 225 S470 190 520 215 L520 330 L0 330Z" fill="#0E5E63" opacity=".7"/>
+<path d="M-10 285 Q130 230 260 262 T530 250" fill="none" stroke="url(#road)" stroke-width="34" stroke-linecap="round"/>
+<path d="M-10 285 Q130 230 260 262 T530 250" fill="none" stroke="#FFD98A" stroke-width="3" stroke-dasharray="14 12" opacity=".8"/>
+<g font-family="Poppins" font-weight="700" text-anchor="middle">
+<g transform="translate(58,150)"><rect x="-36" y="-34" width="72" height="88" rx="20" fill="#fff" opacity=".12"/><rect x="-28" y="54" width="56" height="0" fill="#85CED1"/><rect x="-22" y="18" width="44" height="8" rx="4" fill="#85CED1"/><text y="0" font-size="20" fill="#fff">10%</text><text y="44" font-size="11" fill="#CFEDEE" font-weight="500">Added</text></g>
+<g transform="translate(152,128)"><rect x="-36" y="-34" width="72" height="88" rx="20" fill="#fff" opacity=".12"/><rect x="-22" y="16" width="44" height="10" rx="4" fill="#85CED1"/><text y="0" font-size="20" fill="#fff">11%</text><text y="44" font-size="11" fill="#CFEDEE" font-weight="500">Seen</text></g>
+<g transform="translate(250,112)"><rect x="-40" y="-48" width="80" height="106" rx="22" fill="url(#hot)"/><text y="-8" font-size="26" fill="#06343A">31%</text><text y="16" font-size="11" fill="#06343A" font-weight="600">Agreed</text><text y="36" font-size="9" fill="#06343A" font-weight="500">top problem</text></g>
+<g transform="translate(350,128)"><rect x="-40" y="-48" width="80" height="106" rx="22" fill="url(#hot)"/><text y="-8" font-size="26" fill="#06343A">31%</text><text y="16" font-size="11" fill="#06343A" font-weight="600">Paid</text><text y="36" font-size="9" fill="#06343A" font-weight="500">top problem</text></g>
+<g transform="translate(452,150)"><rect x="-36" y="-34" width="72" height="88" rx="20" fill="#fff" opacity=".12"/><rect x="-22" y="14" width="44" height="12" rx="4" fill="#85CED1"/><text y="0" font-size="20" fill="#fff">17%</text><text y="44" font-size="11" fill="#CFEDEE" font-weight="500">Recorded</text></g>
+</g>
+<g class="coin"><circle r="11" fill="#FFC145" stroke="#E8792B" stroke-width="3"/><text y="5" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="13" fill="#A04E00">₹</text>
+<animateMotion dur="9s" repeatCount="indefinite" path="M-10 285 Q130 230 260 262 T530 250"/></g>
+<text x="260" y="322" text-anchor="middle" font-family="Inter" font-size="11" fill="#BFE3E4">Where problems happen, leaving out daily-limit complaints (n = 119)</text>
+</svg>
+</div>
+</div>
+</div>
+</header>
+<div class="tabsbar"><div class="wrap"><nav class="tabs" role="tablist">
+<button role="tab" data-t="try" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg>Try it</button>
+<button role="tab" data-t="res" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</button>
+<button role="tab" data-t="how" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg>How it works</button>
+</nav></div></div>
 <main class="wrap">
 
-<section id="try">
+<section id="try" class="tab">
+<div class="g2">
 <div class="card">
+<p class="kicker">Try the engine</p>
 <h2>Paste a post about splitting money</h2>
-<p class="mut">The AI tags it: where it got stuck, why, which group, how it was settled. Messy text and Hinglish are fine. Or pick a sample.</p>
-<textarea id="txt" placeholder="Example: We came back from Goa 3 weeks ago and still nobody has settled. Splitwise says I owe 2,340 but I don't think that's right."></textarea>
-<div class="row"><button class="btn" id="go">Tag this post</button><button class="btn alt" id="sample">Use a sample post</button><span id="st" class="mut"></span></div>
+<p class="mut">A review, a comment, a WhatsApp-style rant. Hinglish and messy text are fine.</p>
+<div class="chips" id="samples"></div>
+<textarea id="txt" maxlength="3000" placeholder="Example: Goa trip ka hisaab 3 hafte se pending hai…"></textarea>
+<div class="row" style="margin-top:14px"><button class="go" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Read this post</button><span class="count" id="cnt">0 / 3000</span></div>
 </div>
-<div class="grid2 hide" id="out">
-<div class="card"><h3>AI engine</h3><div id="ai"></div></div>
-<div class="card"><h3>Simple keyword rules (no AI)</h3><p class="mut">For comparison. This is what a non-AI version would say.</p><div id="rb"></div></div>
+<div class="card res" id="resCard">
+<p class="kicker">What the engine finds</p>
+<div id="resBody">
+<h3>Your answer will appear here</h3>
+<p class="mut">Every post gets the same 8 answers, checked before they are shown.</p>
+<div class="mini"></div>
+<div class="fields">
+<div class="f"><small>Main reason</small><div class="sk" style="width:80%"></div></div>
+<div class="f"><small>Group</small><div class="sk" style="width:55%"></div></div>
+<div class="f"><small>Speed</small><div class="sk" style="width:45%"></div></div>
+<div class="f"><small>Settled by</small><div class="sk" style="width:60%"></div></div>
+<div class="f"><small>Trusts the balance?</small><div class="sk" style="width:50%"></div></div>
+<div class="f"><small>Unmet need</small><div class="sk" style="width:70%"></div></div>
+</div>
+<div class="f" style="margin-top:10px"><small>Proof: exact words from the post</small><div class="sk"></div><div class="sk" style="width:60%"></div></div>
+</div>
+</div>
 </div>
 </section>
 
-<section id="res" class="hide">
-<div class="stats" id="stats"></div>
-<div class="grid2">
-<div class="card"><h2>Where expenses get stuck</h2><p class="mut">Share of posts with a problem, by step. Dark = all problems. Light = without the daily-limit complaints (a 2023 pricing change that floods 1-star reviews).</p><div id="steps"></div></div>
-<div class="card"><h2>Main reasons</h2><p class="mut">How many posts give each reason (one post can give more than one).</p><div id="reasons"></div></div>
+<section id="res" class="tab hide">
+<div class="hl reveal"><div class="num">62%</div><div><p class="kicker" style="color:var(--sun)">Key finding</p><h2>Once the price complaints are set aside, most problems are about agreeing the amount and paying</h2><p>Agreeing and paying are 31% each of the 119 problems left. Step 1 looks biggest only because of a flood of daily-limit complaints after a 2023 price change.</p></div></div>
+<div class="sp"></div>
+<div class="card reveal">
+<div class="row" style="justify-content:space-between"><div><p class="kicker">The 5 steps</p><h2 style="margin:0">Where expenses get stuck</h2></div>
+<label class="toggle"><input type="checkbox" id="noLimit" checked>Leave out daily-limit complaints</label></div>
+<p class="mut" id="jcap" style="margin:10px 0 0"></p>
+<div class="journey" id="journey"></div>
+<div class="legend"><span><i style="background:linear-gradient(var(--aqua),var(--teal))"></i>Share of problems at this step</span><span><i style="background:var(--orange)"></i>Biggest steps</span></div>
 </div>
-<div class="card"><h2>Group types compared</h2><p class="mut">One post can name more than one group.</p><div class="scroll"><table id="groups"></table></div></div>
-<div class="card"><h2>Browse the tagged posts</h2>
-<div class="row"><select id="fStep" aria-label="Step"></select><select id="fReason" aria-label="Reason"></select><select id="fGroup" aria-label="Group"></select><select id="fSrc" aria-label="Source"></select><span id="fN" class="mut"></span></div>
-<div id="list"></div><div class="row"><button class="btn alt" id="more">Show more</button></div></div>
+<div class="sp"></div>
+<div class="g2">
+<div class="card reveal"><p class="kicker">Why</p><h2>Main reasons people give</h2><p class="mut">Posts that give each reason, out of 500 reviews. One post can give more than one. Striped = the daily-limit complaint.</p><div id="reasons"></div></div>
+<div class="card reveal"><p class="kicker">Bias check</p><h2>Complainers are louder</h2><p class="mut">Daily-limit complaints are 30% of all 20,499 reviews, and 93% of them are 1 to 2 stars. So every count is shown both ways.</p>
+<div id="stars"></div>
+<div class="note" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>People who settle quickly rarely write reviews, and people who owe almost never do. Interviews cover them.</span></div></div>
+</div>
+<div class="sp"></div>
+<div class="reveal"><p class="kicker">Who</p><h2>Group types compared</h2><p class="mut">Out of 500 reviews. One post can name more than one group.</p></div>
+<div class="g3" id="groups" style="margin-top:14px"></div>
+<div class="sp"></div>
+<div class="card reveal">
+<p class="kicker">Evidence</p><h2>Browse the tagged posts</h2>
+<p class="mut">552 posts were read by AI. 27 YouTube comments were off-topic, so 525 are shown here.</p>
+<div class="filters"><input type="search" id="q" placeholder="Search words, like UPI or trip" aria-label="Search posts"><select id="fStep" aria-label="Step"></select><select id="fReason" aria-label="Reason"></select><select id="fGroup" aria-label="Group"></select><select id="fSrc" aria-label="Source"></select></div>
+<p class="mut" id="fN" style="margin:6px 0 0;font-size:14px"></p>
+<div class="posts" id="list"></div>
+<button class="morebtn" id="more">Show more posts</button>
+</div>
 </section>
 
-<section id="how" class="hide">
-<div class="card"><h2>The pipeline</h2><p class="mut">Each step shows how many posts went in.</p>
-<div class="flow">
-<div><b>28,320</b>Collected: 20,499 Splitwise reviews (Play + App Store, India), 7,816 YouTube comments from 85 Indian videos, 5 articles. Public pages only, no log-ins.</div>
-<div><b>3,639</b>Kept: posts that talk about the add-to-settle journey (word filter, 12+ words).</div>
-<div><b>552</b>AI-tagged: 500 reviews picked at random within each star rating, plus all 52 YouTube comments about group bills. Each gets a step, reason, group, method, trust and a quote.</div>
-<div><b>22</b>Checked: a hand-labelled golden set. How often the AI agrees with a person is being measured now.</div>
-<div><b>6</b>Compared: opportunity areas, ranked by how often they appear and whether the product is allowed to fix them.</div>
-</div></div>
-<div class="grid2">
-<div class="card"><h3>How the AI is kept honest</h3><ul>
-<li>Fixed list of codes. Any other code is rejected.</li>
-<li>The quote must appear word for word in the post. If not, the AI is asked once to fix it.</li>
-<li>If the answer is still broken, the page shows nothing from the AI and falls back to the simple rules.</li>
-<li>The post is treated as data, so instructions hidden in a post are ignored.</li>
-<li>Hinglish and other languages are read for meaning. Off-topic posts (personal loans, travel tips) are marked "not relevant".</li></ul></div>
-<div class="card"><h3>Two biases, and what we do about them</h3><ul>
-<li><b>Complainers are louder.</b> Daily-limit complaints are 30% of all reviews and 93% are 1 to 2 stars. Every count is shown with and without them, and the sample keeps the real star mix.</li>
-<li><b>Quiet settlers leave no trace.</b> Happy reviews are read as evidence of what works (for example, trips settled at the end). People who settle quietly, and people who owe, must come from interviews.</li>
-<li><b>Mostly global users.</b> Only 1.5% of reviews are clearly Indian, so YouTube comments are the main Indian voice.</li></ul></div>
+<section id="how" class="tab hide">
+<div class="card reveal"><p class="kicker">The pipeline</p><h2>From 28,320 posts to 22 hand-checked answers</h2><p class="mut">Each step keeps fewer posts and looks at them more closely.</p>
+<div class="funnel" id="funnel"></div></div>
+<div class="sp"></div>
+<div class="g2">
+<div class="card reveal"><p class="kicker">Quality</p><h2>How the AI is kept honest</h2>
+<div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg></div><p><b>Fixed answer list.</b> The AI can only pick from set steps, reasons and groups. Anything else is flagged.</p></div>
+<div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7h4v4H7zM13 7h4v4h-4M7 11c0 3-1 5-3 6M13 11c0 3-1 5-3 6"/></svg></div><p><b>Proof in the post.</b> The quote must match the post word for word.</p></div>
+<div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 5v4h-4M4 19v-4h4"/></svg></div><p><b>One fix, then a safe fallback.</b> A broken answer gets one repair try. If it is still broken, only the simple rules are shown.</p></div>
+<div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><p><b>Messy text welcome.</b> Hinglish and other languages are read for meaning. Off-topic posts are left out. Instructions hidden in a post are ignored.</p></div>
+<div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11l2 2 3-4"/></svg></div><p><b>Checked by a person.</b> 22 posts were labelled by hand without seeing the AI's answers, to measure how often they agree.</p></div>
 </div>
-<div class="card"><h3>Why AI and not keyword rules?</h3><p>Rules catch words, not meaning. "Paise wapas nahi diye" has no English keyword. "The app says I owe him, but he owes me" has no word like "wrong". Compare both on the Try it tab. Code: <a href="https://github.com/syedibrahimquadri/splitwise-discovery-engine">github.com/syedibrahimquadri/splitwise-discovery-engine</a>. Author: Syed Ibrahim Quadri.</p></div>
+<div class="card reveal"><p class="kicker">Why AI</p><h2>Keyword rules miss the meaning</h2><p class="mut">Two real kinds of post that simple word rules get wrong:</p>
+<div class="vs"><div><small>POST</small><p>"Paise wapas nahi diye, 3 hafte ho gaye"</p></div><div class="a"><small>WHAT RULES MISS</small><p>No English keyword at all, so rules see nothing. It is about paying.</p></div></div>
+<div class="vs"><div><small>POST</small><p>"The app says I owe him, but he owes me"</p></div><div class="a"><small>WHAT RULES MISS</small><p>No word like "wrong", but the person doubts the balance.</p></div></div>
+<p class="mut" style="margin-top:14px">The Try it tab shows the AI answer and the keyword-rules answer side by side.</p>
+<div class="note" style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Reddit was not used: it blocks automated tools. Only 1.5% of store reviews are clearly Indian, so Indian YouTube comments are the main Indian voice.</span></div>
+</div>
+</div>
 </section>
 </main>
+<footer><div class="wrap row" style="justify-content:space-between"><span>Made by Syed Ibrahim Quadri for a Splitwise growth case study. Public posts only, no log-ins.</span><a href="https://github.com/syedibrahimquadri/splitwise-discovery-engine">Code on GitHub</a></div></footer>
 <script>
 {
-const STEP={AD:'Adding the bill',SE:'Seeing who owes',AG:'Agreeing the amount',PA:'Paying',RE:'Marking it paid',N:'No problem',added:'Adding the bill',seen:'Seeing who owes',agreed:'Agreeing the amount',paid:'Paying',recorded:'Marking it paid',none:'No problem'};
+const ICON={
+AD:'<path d="M12 5v14M5 12h14"/>',SE:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+AG:'<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',PA:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',
+RE:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/>',
+TR:'<path d="M3 17h18M5 17V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8M8 7V4h8v3"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
+FL:'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',CP:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+FR:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5M22 20c0-3-3-5-6-5M8 15c2-1 6-1 8 0"/>',
+FA:'<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="12" cy="13" r="2"/><path d="M3 20c0-3 2-6 4-6s3 1 3 1M21 20c0-3-2-6-4-6s-3 1-3 1M9 20c0-2 1.5-3.5 3-3.5s3 1.5 3 3.5"/>',
+CO:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'};
+const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICON[k]+'</svg>';
+const STEP={AD:'Adding the bill',SE:'Seeing who owes',AG:'Agreeing the amount',PA:'Paying',RE:'Marking it paid',N:'No problem'};
+const SK={added:'AD',seen:'SE',agreed:'AG',paid:'PA',recorded:'RE',none:'N'};
+const SHORT={AD:'Added',SE:'Seen',AG:'Agreed',PA:'Paid',RE:'Recorded'};
 const RS={X:'Daily limit or paying for Pro',T1:'Doubts the maths or split',T2:'Disagrees who took part',T3:'Wants to see the bill',G2:"Can't see who owes whom",P1:'Not sure payment went through',P2:'Wants to pay in the app (UPI)',A1:'Someone forgot',A2:'Paid outside, not marked',S1:'Shy or awkward to ask',S2:'Expects others to remember',M1:'Short of money',M2:'Waiting for others',G1:'Waits for trip or month end',U1:'Too small, no deadline',B:'App bug or crash',F:'Hard to sign up or use',pos:'Happy story',other:'Something else'};
-const GR={TR:'Trip',FL:'Flatmates',CP:'Couple',FR:'Friends outing',FA:'Family',CO:'Colleagues',trip:'Trip',flat:'Flatmates',couple:'Couple',friends:'Friends outing',family:'Family',work:'Colleagues'};
+const GR={TR:'Trip',FL:'Flatmates',CP:'Couple',FR:'Friends outing',FA:'Family',CO:'Colleagues'};
+const GK={trip:'TR',flat:'FL',couple:'CP',friends:'FR',family:'FA',work:'CO'};
+const GNOTE={TR:'One person pays, the group settles when the trip ends.',FR:'Small bills. The app saves people from asking.',FL:'A running tab, settled every few months.',FA:'Little pressure to settle.',CP:'Many small bills. The tab may never close.',CO:'Too few posts to judge. Interviews needed.'};
 const SP={fast:'Fast (days)',slow:'Slow (weeks or more)',never:'Never settled',notsaid:'Not said'};
 const ME={upi:'UPI app',cash:'Cash',bank:'Bank / Venmo / PayPal',app:'Recorded in Splitwise',notsaid:'Not said'};
 const TRU={doubt:'Doubts the balance',trust:'Trusts the balance',notsaid:'Not said'};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));['try','res','how'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t))});
-let D=[];
-const SAMPLES=['Goa trip ka hisaab 3 hafte se pending hai. Splitwise bolta hai mujhe 2340 dene hai but mujhe lagta hai cab wala bill do baar add ho gaya. Sab group pe chup hai.','I paid my flatmate back on GPay for the electricity bill but forgot to mark it in Splitwise, now it still shows I owe him and he keeps pointing at it.','Love this app, used it for our office team lunch every Friday, everyone settles the same day.','My friend borrowed 20k last year and is not returning my calls. What legal action can I take?'];
-let si=0;$('sample').onclick=()=>{$('txt').value=SAMPLES[si++%SAMPLES.length]};
-function list(arr,map){return arr&&arr.length?arr.map(x=>'<span class="tag">'+esc(map[x]||x)+'</span>').join(''):'<span class="mut">Not said</span>'}
+const mini=hit=>['AD','SE','AG','PA','RE'].map((k,i)=>'<span class="'+(k===hit?'hit':'')+'"><i>'+(i+1)+'</i>'+SHORT[k]+'</span>').join('');
+document.querySelector('.mini').innerHTML=mini('');
+/* tabs */
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(t){tabs.forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));['try','res','how'].forEach(s=>$(s).classList.toggle('hide',s!==t));if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);reveal();if(t==='how')funnel()}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+/* reveal */
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08}):null;
+function reveal(){document.querySelectorAll('.reveal:not(.in)').forEach(el=>io?io.observe(el):el.classList.add('in'))}
+/* try it */
+const SAMPLES=[['Goa trip, Hinglish','Goa trip ka hisaab 3 hafte se pending hai. Splitwise bolta hai mujhe 2340 dene hai but mujhe lagta hai cab wala bill do baar add ho gaya. Sab group pe chup hai.'],['Flatmate, paid on GPay','I paid my flatmate back on GPay for the electricity bill but forgot to mark it in Splitwise, now it still shows I owe him and he keeps pointing at it.'],['Office lunch, happy','Love this app, we use it for our office team lunch every Friday and everyone settles the same day.'],['Off-topic loan','My friend borrowed 20k last year and is not returning my calls. What legal action can I take?']];
+$('samples').innerHTML=SAMPLES.map((s,i)=>'<button class="chip" data-i="'+i+'">'+esc(s[0])+'</button>').join('');
+$('samples').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#samples .chip').forEach(c=>c.classList.toggle('on',c===b));$('txt').value=SAMPLES[b.dataset.i][1];cnt()};
+const cnt=()=>$('cnt').textContent=$('txt').value.length+' / 3000';$('txt').addEventListener('input',cnt);
+const tags=(a,m)=>a&&a.length?a.map(x=>'<span class="tag">'+esc(m[x]||x)+'</span>').join(''):'<span class="mut">Not said</span>';
+function rulesHtml(b){return '<div class="rules"><p class="kicker" style="color:var(--mut)">Simple keyword rules (no AI), for comparison</p><span class="tag step">'+esc(STEP[SK[b.step]])+'</span><span class="tag">'+esc(RS[b.reason])+'</span>'+(b.groups||[]).map(g=>'<span class="tag">'+esc(GR[GK[g]])+'</span>').join('')+'</div>'}
+const ALERT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>';
 $('go').onclick=async()=>{
- const text=$('txt').value.trim();if(text.length<5){$('st').textContent='Please paste a post first.';return}
- $('st').textContent='Tagging…';$('go').disabled=true;
- let r,j;try{r=await fetch('/api/tag',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});j=await r.json()}catch(e){j={error:'Could not reach the engine. Check your connection.'}}
- $('go').disabled=false;$('st').textContent='';$('out').classList.remove('hide');
+ const text=$('txt').value.trim();
+ if(text.length<5){$('resBody').innerHTML='<div class="note">'+ALERT+'<span>Paste a post first, or tap one of the samples.</span></div>';return}
+ $('go').disabled=true;$('go').lastChild.textContent='Reading…';
+ $('resBody').innerHTML='<h3>Reading the post…</h3><div class="mini">'+mini('')+'</div><div class="fields">'+'<div class="f"><div class="sk"></div><div class="sk" style="width:60%"></div></div>'.repeat(4)+'</div>';
+ let j;try{const r=await fetch('/api/tag',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});j=await r.json()}catch(e){j={error:'Could not reach the engine. Check your connection and try again.'}}
+ $('go').disabled=false;$('go').lastChild.textContent='Read this post';
  const b=j.baseline;
- $('rb').innerHTML=b?'<dl><dt>Step</dt><dd>'+esc(STEP[b.step])+'</dd><dt>Reason</dt><dd>'+esc(RS[b.reason])+'</dd><dt>Group</dt><dd>'+list(b.groups,GR)+'</dd></dl>':'<p class="mut">No answer.</p>';
- if(!j.tags){$('ai').innerHTML='<div class="warn">'+esc(j.error||'No answer.')+'</div>';return}
+ if(!j.tags){$('resBody').innerHTML='<h3>The AI reader is not switched on yet</h3><div class="note">'+ALERT+'<span>'+esc(/key|switched/i.test(j.error||'')?'The AI key is still being added. Meanwhile, here is what simple keyword rules say. The Results tab shows the AI answers for 525 real posts.':(j.error||'No answer.'))+'</span></div>'+(b?rulesHtml(b):'');return}
  const t=j.tags;
- if(!t.relevant){$('ai').innerHTML='<p><b>Not about sharing money with a group.</b> The engine leaves this post out of the counts.</p><p class="mut">Confidence: '+esc(t.confidence)+'</p>';return}
- $('ai').innerHTML='<dl><dt>Stuck at</dt><dd><b>'+esc(STEP[t.step])+'</b></dd><dt>Main reason</dt><dd><b>'+esc(RS[t.reason])+'</b></dd><dt>Other reasons</dt><dd>'+list(t.other_reasons,RS)+'</dd><dt>Group</dt><dd>'+list(t.groups,GR)+'</dd><dt>Speed</dt><dd>'+esc(SP[t.speed])+'</dd><dt>Settled by</dt><dd>'+esc(ME[t.method])+'</dd><dt>Trust</dt><dd>'+esc(TRU[t.trust])+'</dd><dt>Indian user</dt><dd>'+(t.india?'Yes':'Not clear')+'</dd><dt>Unmet need</dt><dd>'+esc(t.unmet_need||'None said')+'</dd><dt>Quote</dt><dd>"'+esc(t.quote)+'" '+(t.quote_found?'<span class="ok">found in post</span>':'<span class="bad">not found word for word</span>')+'</dd><dt>Confidence</dt><dd>'+esc(t.confidence)+'</dd></dl>'+(t.issues.length?'<div class="warn">Quality check: '+esc(t.issues.join('; '))+'</div>':'<p class="ok">Passed all quality checks'+(j.retried?' after one fix':'')+'.</p>');
+ if(!t.relevant){$('resBody').innerHTML='<h3>Not about sharing money with a group</h3><p class="mut">The engine leaves posts like this out of the counts, so they don\'t skew the results.</p><span class="tag">Confidence: '+esc(t.confidence)+'</span>'+(b?rulesHtml(b):'');return}
+ const sk=SK[t.step];
+ $('resBody').innerHTML='<h3>'+(sk==='N'?'No problem in this post':'Stuck at step '+(['AD','SE','AG','PA','RE'].indexOf(sk)+1)+': '+esc(STEP[sk]))+'</h3>'+
+ '<div class="mini">'+mini(sk)+'</div>'+
+ '<div class="big">'+svg(sk==='N'?'RE':sk)+'<div><small class="mut">Main reason</small><b>'+esc(RS[t.reason])+'</b>'+(t.other_reasons.length?'<div>'+tags(t.other_reasons,RS)+'</div>':'')+'</div></div>'+
+ '<div class="fields"><div class="f"><small>Group</small><b>'+(t.groups.length?t.groups.map(g=>esc(GR[GK[g]])).join(', '):'Not said')+'</b></div><div class="f"><small>Speed</small><b>'+esc(SP[t.speed])+'</b></div><div class="f"><small>Settled by</small><b>'+esc(ME[t.method])+'</b></div><div class="f"><small>Trust</small><b>'+esc(TRU[t.trust])+'</b></div><div class="f"><small>Indian user</small><b>'+(t.india?'Yes':'Not clear')+'</b></div><div class="f"><small>Confidence</small><b>'+esc(t.confidence)+'</b></div></div>'+
+ (t.unmet_need?'<div class="f" style="margin-top:10px"><small>Unmet need</small><b>'+esc(t.unmet_need)+'</b></div>':'')+
+ '<blockquote>"'+esc(t.quote)+'"</blockquote><p style="margin:10px 0 0">'+(t.quote_found?'<span class="ok">✓ Quote found word for word</span>':'<span class="bad">Quote not found word for word</span>')+' '+(t.issues.length?'<span class="bad">'+esc(t.issues.join('; '))+'</span>':'<span class="ok">✓ Passed all checks'+(j.retried?' after one fix':'')+'</span>')+'</p>'+(b?rulesHtml(b):'');
 };
-function bars(el,rows,max){$(el).innerHTML=rows.map(r=>'<div class="bar"><span>'+esc(r[0])+'</span><span>'+(r[1]!=null?'<i style="width:'+(100*r[1]/max)+'%"></i>':'')+(r[2]!=null?'<i class="b" style="width:'+(100*r[2]/max)+'%;margin-top:3px"></i>':'')+'</span><b>'+esc(r[3])+'</b></div>').join('')}
+/* results */
+let D=[];
+const pct=(a,b)=>Math.round(100*a/Math.max(1,b));
+function journey(){
+ const rev=D.filter(d=>d.src!=='YouTube'),prob=rev.filter(d=>d.step!=='N'),use=$('noLimit').checked?prob.filter(d=>!d.reasons.includes('X')):prob;
+ const S=['AD','SE','AG','PA','RE'],v=S.map(s=>use.filter(d=>d.step===s).length),mx=Math.max(...v);
+ $('jcap').textContent=$('noLimit').checked?'Share of the '+use.length+' problems that are not about the daily limit.':'Share of all '+use.length+' problems in 500 reviews.';
+ $('journey').innerHTML=S.map((s,i)=>'<div class="st"><div class="col'+(v[i]>=mx*.9?' top':'')+'"><b>'+pct(v[i],use.length)+'%</b><i style="height:'+Math.max(4,90*v[i]/mx)+'%"></i></div><div class="ic">'+svg(s)+'</div><strong>'+(i+1)+'. '+STEP[s]+'</strong><small>n = '+v[i]+'</small></div>').join('');
+}
+$('noLimit').onchange=journey;
 function results(){
- const rev=D.filter(d=>d.src!=='YouTube'),prob=rev.filter(d=>d.step!=='N'),np=prob.filter(d=>!d.reasons.includes('X'));
- $('stats').innerHTML=[['28,320','posts collected'],['552','tagged by AI (525 shown here; 27 off-topic YouTube comments left out)'],[prob.length+' of '+rev.length,'reviews describe a problem'],['1.5%','of reviews clearly Indian']].map(s=>'<div class="stat"><b>'+s[0]+'</b>'+s[1]+'</div>').join('');
- const S=['AD','SE','AG','PA','RE'];
- bars('steps',S.map(s=>{const a=prob.filter(d=>d.step===s).length,b=np.filter(d=>d.step===s).length;return[STEP[s],100*a/prob.length,100*b/np.length,Math.round(100*a/prob.length)+'% / '+Math.round(100*b/np.length)+'%']}),70);
+ const rev=D.filter(d=>d.src!=='YouTube');
+ journey();
  const rc={};rev.forEach(d=>d.reasons.forEach(r=>{if(r!=='pos')rc[r]=(rc[r]||0)+1}));
  const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,9);
- bars('reasons',top.map(([k,v])=>[RS[k]||k,v,null,v+' posts']),top[0][1]);
- const G=['TR','FR','FL','FA','CP','CO'];
- $('groups').innerHTML='<tr><th>Group</th><th>Posts</th><th>Happy</th><th>Daily-limit complaint</th><th>Other problems</th></tr>'+G.map(g=>{const s=rev.filter(d=>d.groups.includes(g));const h=s.filter(d=>d.step==='N').length,x=s.filter(d=>d.reasons.includes('X')).length;return '<tr><td>'+GR[g]+'</td><td>'+s.length+'</td><td>'+h+' ('+Math.round(100*h/Math.max(1,s.length))+'%)</td><td>'+x+'</td><td>'+(s.length-h-x)+'</td></tr>'}).join('');
- const opt=(id,label,map,keys)=>{$(id).innerHTML='<option value="">'+label+'</option>'+keys.map(k=>'<option value="'+k+'">'+esc(map[k]||k)+'</option>').join('');$(id).onchange=()=>{shown=15;browse()}};
- opt('fStep','Any step',STEP,['AD','SE','AG','PA','RE','N']);opt('fReason','Any reason',RS,Object.keys(rc).concat('pos'));opt('fGroup','Any group',GR,G);opt('fSrc','Any source',{},['Play Store','App Store','YouTube']);
- browse();
+ $('reasons').innerHTML=top.map(([k,v])=>'<div class="rbar"><span class="t">'+esc(RS[k])+'</span><span class="tr"><i class="'+(k==='X'?'w':'')+'" style="width:'+(100*v/top[0][1])+'%"></i></span><b>'+v+'</b></div>').join('');
+ const st=[1,2,3,4,5].map(s=>{const a=rev.filter(d=>d.stars===s);return[s,a.length,a.filter(d=>d.reasons.includes('X')).length]});
+ const sm=Math.max(...st.map(x=>x[1]));
+ $('stars').innerHTML=st.reverse().map(([s,n,x])=>'<div class="rbar"><span class="t">'+'★'.repeat(s)+'</span><span class="tr" style="display:flex"><i class="w" style="width:'+(100*x/sm)+'%;border-radius:99px 0 0 99px"></i><i style="width:'+(100*(n-x)/sm)+'%;border-radius:0 99px 99px 0"></i></span><b>'+n+'</b></div>').join('')+'<div class="legend"><span><i style="background:var(--orange)"></i>Daily-limit complaint</span><span><i style="background:var(--teal)"></i>Everything else</span></div>';
+ $('groups').innerHTML=['TR','FR','FL','FA','CP','CO'].map(g=>{const s=rev.filter(d=>d.groups.includes(g)),h=s.filter(d=>d.step==='N').length,x=s.filter(d=>d.reasons.includes('X')).length,o=s.length-h-x,p=pct(h,s.length);
+  return '<div class="gcard reveal"><div class="gtop"><div class="gic">'+svg(g)+'</div><div><h3>'+GR[g]+'</h3><small>'+s.length+' posts</small></div><div class="ring" style="background:conic-gradient(var(--teal) '+p*3.6+'deg,#E3F0F0 0)" title="'+p+'% happy"><span>'+p+'%</span></div></div><div class="stack"><i style="width:'+pct(h,s.length)+'%;background:var(--teal)"></i><i style="width:'+pct(x,s.length)+'%;background:var(--orange)"></i><i style="width:'+pct(o,s.length)+'%;background:#9FB6BA"></i></div><div class="gk"><span><i style="background:var(--teal)"></i>Happy '+h+'</span><span><i style="background:var(--orange)"></i>Daily limit '+x+'</span><span><i style="background:#9FB6BA"></i>Other problem '+o+'</span></div><p class="gnote">'+GNOTE[g]+'</p></div>'}).join('');
+ const opt=(id,label,map,keys)=>{$(id).innerHTML='<option value="">'+label+'</option>'+keys.map(k=>'<option value="'+k+'">'+esc(map[k]||k)+'</option>').join('');$(id).onchange=()=>{shown=12;browse()}};
+ opt('fStep','Any step',STEP,['AD','SE','AG','PA','RE','N']);opt('fReason','Any reason',RS,Object.keys(rc).concat('pos'));opt('fGroup','Any group',GR,Object.keys(GR));opt('fSrc','Any source',{},['Play Store','App Store','YouTube']);
+ $('q').oninput=()=>{shown=12;browse()};
+ browse();reveal();
 }
-let shown=15;
+let shown=12;
 function browse(){
- const f={s:$('fStep').value,r:$('fReason').value,g:$('fGroup').value,o:$('fSrc').value};
- const L=D.filter(d=>(!f.s||d.step===f.s)&&(!f.r||d.reasons.includes(f.r))&&(!f.g||d.groups.includes(f.g))&&(!f.o||d.src===f.o));
- $('fN').textContent=L.length+' posts';
- $('list').innerHTML=L.slice(0,shown).map(d=>'<div class="post"><p class="mut">'+esc(d.src)+(d.stars?' · '+'★'.repeat(d.stars):'')+' · '+esc(d.date)+'</p><p>'+esc(d.text)+'</p><p><span class="tag on">'+esc(STEP[d.step])+'</span>'+d.reasons.map(r=>'<span class="tag">'+esc(RS[r]||r)+'</span>').join('')+d.groups.map(g=>'<span class="tag">'+esc(GR[g])+'</span>').join('')+'</p></div>').join('');
+ const f={s:$('fStep').value,r:$('fReason').value,g:$('fGroup').value,o:$('fSrc').value,q:$('q').value.trim().toLowerCase()};
+ const L=D.filter(d=>(!f.s||d.step===f.s)&&(!f.r||d.reasons.includes(f.r))&&(!f.g||d.groups.includes(f.g))&&(!f.o||d.src===f.o)&&(!f.q||d.text.toLowerCase().includes(f.q)));
+ $('fN').textContent=L.length+' posts match';
+ $('list').innerHTML=L.slice(0,shown).map(d=>'<article class="post'+(d.step!=='N'?' prob':'')+'"><div class="meta">'+esc(d.src)+(d.stars?' <span class="stars">'+'★'.repeat(d.stars)+'</span>':'')+' · '+esc(d.date)+'</div><p>'+esc(d.text)+'</p><div><span class="tag step">'+esc(STEP[d.step])+'</span>'+d.reasons.map(r=>'<span class="tag'+(r==='X'?' warm':'')+'">'+esc(RS[r]||r)+'</span>').join('')+d.groups.map(g=>'<span class="tag">'+esc(GR[g])+'</span>').join('')+'</div></article>').join('');
  $('more').classList.toggle('hide',shown>=L.length);
 }
-$('more').onclick=()=>{shown+=15;browse()};
-fetch('data.json').then(r=>r.json()).then(j=>{D=j;results()}).catch(()=>{$('stats').innerHTML='<div class="warn">Could not load the results data.</div>'});
+$('more').onclick=()=>{shown+=12;browse()};
+/* how */
+let fdone=false;
+function funnel(){if(fdone)return;fdone=true;
+ const F=[['28,320','Collected','20,499 Splitwise reviews (Play and App Store, India), 7,816 comments from 85 Indian YouTube videos, 5 articles.',100,''],['3,639','Kept','Posts that talk about adding, seeing, agreeing, paying or marking paid.',62,'l'],['552','Read closely by AI','500 reviews picked at random with the real star mix, plus all 52 YouTube comments about group bills.',40,'l'],['22','Checked by hand','A golden set, labelled without seeing the AI answers. Agreement is being measured.',24,'s']];
+ $('funnel').innerHTML=F.map(f=>'<div class="fs"><div class="fbar '+f[4]+'" style="width:0" data-w="'+f[3]+'">'+f[0]+'</div><p><b>'+f[1]+'.</b> '+f[2]+'</p></div>').join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.fbar').forEach(b=>b.style.width=Math.max(24,+b.dataset.w)+'%')));
+}
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;results()}).catch(()=>{$('journey').innerHTML='<div class="note">'+ALERT+'<span>Could not load the results. Please refresh.</span></div>'});
+const h=location.hash.slice(1);show(['try','res','how'].includes(h)?h:'try');
 }
 </script>
 </body></html>
