@@ -230,6 +230,10 @@ p{margin:.4em 0}
 .brand{color:#0B2A30!important}.badge{background:#fff!important;color:#0B6E73!important;border-color:#CFEDEE!important}
 .scene svg text{fill:#10343B}body{background:#F6FBFB}
 .brand i{background:linear-gradient(135deg,#FFC145,#E8792B)!important;color:#06343A!important}
+
+.nflow{display:flex;align-items:stretch;gap:8px;margin-top:12px;flex-wrap:wrap}.nflow div{flex:1 1 140px;background:#F1F8F8;border-radius:14px;padding:10px 12px}.nflow div.on{background:var(--orange);color:#fff}.nflow div.on span{color:#F1EAFE}
+.nflow b{display:block;font:700 20px Inter,sans-serif}.nflow span{font-size:12.5px;color:var(--mut);line-height:1.35;display:block}.nflow em{font-style:normal;font-weight:700;color:var(--mut);align-self:center}
+@media (max-width:600px){.nflow em{display:none}.nflow div{flex:1 1 40%}}
 </style></head><body>
 <header class="hero">
 <div class="wrap">
@@ -308,6 +312,10 @@ p{margin:.4em 0}
 <section id="res" class="tab hide">
 <div class="hl reveal"><div class="num">62%</div><div><p class="kicker" style="color:var(--sun)">Key finding</p><h2>Leave out the price complaints, and most problems are about agreeing the amount and paying</h2><p>Splitwise's free plan limits how many bills you can add each day. Many reviews only complain about that. Without them, 119 problem reviews are left, and 31% are about agreeing the amount and 31% about paying.</p></div></div>
 <div class="sp"></div>
+<div class="card reveal"><p class="kicker">Where the numbers come from</p><h2 style="margin:0 0 4px">How 500 reviews become 119</h2>
+<div class="nflow"><div><b>500</b><span>reviews the AI read</span></div><em>−</em><div><b>212</b><span>name no problem (most are happy)</span></div><em>−</em><div><b>169</b><span>complain about the daily limit or paying for Pro</span></div><em>=</em><div class="on"><b>119</b><span>name another problem. Most charts below use these.</span></div></div>
+<p class="mut" style="margin:10px 0 0;font-size:13.5px">The daily limit is a price complaint, not a reason bills stay unpaid, so we leave it out by default. Turn off "Hide daily-limit complaints" to put the 169 back in: the charts then use all 288 problem reviews.</p></div>
+<div class="sp"></div>
 <div class="card reveal">
 <div class="row" style="justify-content:space-between"><div><p class="kicker">The 5 steps</p><h2 style="margin:0">Where expenses get stuck</h2></div>
 <label class="toggle"><input type="checkbox" id="noLimit" checked>Hide daily-limit complaints</label></div>
@@ -328,7 +336,7 @@ p{margin:.4em 0}
 </div>
 <div class="sp"></div>
 <div class="g2">
-<div class="card reveal"><p class="kicker">Why</p><h2>Main reasons people give</h2><p class="mut">How many of the 500 reviews give each reason. One review can give two reasons. The striped bar is the daily-limit complaint.</p><div id="reasons"></div></div>
+<div class="card reveal"><p class="kicker">Why</p><h2>Main reasons people give</h2><p class="mut" id="rcap"></p><div id="reasons"></div></div>
 <div class="card reveal"><p class="kicker">Bias check</p><h2>Complainers are louder</h2><p class="mut">3 in 10 of all 20,499 reviews complain about the daily limit, and almost all of them give 1 or 2 stars. So we show the numbers with and without them.</p>
 <div id="stars"></div>
 <div class="note" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>People who settle quickly rarely write reviews, and people who owe almost never do. Interviews cover them.</span></div></div>
@@ -481,7 +489,7 @@ function journey(){
  const rev=D.filter(d=>d.src!=='YouTube'),prob=rev.filter(d=>d.step!=='N'),use=$('noLimit').checked?prob.filter(d=>!d.reasons.includes('X')):prob;
  const S=['AD','SE','AG','PA','RE'],v=S.map(s=>use.filter(d=>d.step===s).length),mx=Math.max(...v);
  $('jcap').textContent=$('noLimit').checked?'We read 500 reviews. '+use.length+' of them describe a problem other than the daily limit. Each bar shows where those problems happen.':'We read 500 reviews. '+use.length+' of them describe a problem, including the daily limit. Each bar shows where those problems happen.';
- $('journey').innerHTML=S.map((s,i)=>'<div class="st"><div class="col'+(v[i]>=mx*.9?' top':'')+'"><b>'+pct(v[i],use.length)+'%</b><i style="height:'+Math.max(4,90*v[i]/mx)+'%"></i></div><div class="ic">'+svg(s)+'</div><strong>'+(i+1)+'. '+STEP[s]+'</strong><small>'+v[i]+' reviews</small></div>').join('');
+ $('journey').innerHTML=S.map((s,i)=>'<div class="st"><div class="col'+(v[i]>=mx*.9?' top':'')+'"><b>'+pct(v[i],use.length)+'%</b><i style="height:'+Math.max(4,76*v[i]/mx)+'%"></i></div><div class="ic">'+svg(s)+'</div><strong>'+(i+1)+'. '+STEP[s]+'</strong><small>'+v[i]+' reviews</small></div>').join('');
 }
 function types(){
  const rev=D.filter(d=>d.src!=='YouTube'),yt=D.filter(d=>d.src==='YouTube'&&d.step!=='N');
@@ -496,13 +504,19 @@ function types(){
  $('tlegend').innerHTML=K.map(k=>'<span><i style="background:'+TCOL[k]+'"></i>'+TY[k]+'</span>').join('')+'';
  $('tnote').innerHTML=ALERT+'<span><b>Watch the source.</b> Store reviews are written about the app, so they lean to product problems. In the '+yt.length+' YouTube comments that name a problem, behaviour is '+cy.be+' and product is '+cy.pr+'. People problems are likely bigger than reviews show. Interviews will test this.</span>';
 }
-$('noLimit').onchange=()=>{journey();types()};
+function reasons(){
+ const rev=D.filter(d=>d.src!=='YouTube'),prob=rev.filter(d=>d.step!=='N'),on=$('noLimit').checked,use=on?prob.filter(d=>!d.reasons.includes('X')):prob;
+ const rc={};use.forEach(d=>d.reasons.forEach(r=>{if(r!=='pos')rc[r]=(rc[r]||0)+1}));
+ const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,9);
+ $('rcap').textContent='The same '+use.length+' problem reviews as the steps above'+(on?' (daily-limit complaints left out)':', daily limit included')+'. The number is how many of them give each reason. One review can give two reasons.'+(on?'':' The striped bar is the daily-limit complaint.');
+ $('reasons').innerHTML=top.map(([k,v])=>'<div class="rbar"><span class="t">'+esc(RS[k])+'</span><span class="tr"><i class="'+(k==='X'?'w':'')+'" style="width:'+(100*v/top[0][1])+'%"></i></span><b>'+v+'</b></div>').join('');
+}
+$('noLimit').onchange=()=>{journey();types();reasons()};
 function results(){
  const rev=D.filter(d=>d.src!=='YouTube');
  journey();types();
+ reasons();
  const rc={};rev.forEach(d=>d.reasons.forEach(r=>{if(r!=='pos')rc[r]=(rc[r]||0)+1}));
- const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,9);
- $('reasons').innerHTML=top.map(([k,v])=>'<div class="rbar"><span class="t">'+esc(RS[k])+'</span><span class="tr"><i class="'+(k==='X'?'w':'')+'" style="width:'+(100*v/top[0][1])+'%"></i></span><b>'+v+'</b></div>').join('');
  const st=[1,2,3,4,5].map(s=>{const a=rev.filter(d=>d.stars===s);return[s,a.length,a.filter(d=>d.reasons.includes('X')).length]});
  const sm=Math.max(...st.map(x=>x[1]));
  $('stars').innerHTML=st.reverse().map(([s,n,x])=>'<div class="rbar"><span class="t">'+'★'.repeat(s)+'</span><span class="tr" style="display:flex"><i class="w" style="width:'+(100*x/sm)+'%;border-radius:99px 0 0 99px"></i><i style="width:'+(100*(n-x)/sm)+'%;border-radius:0 99px 99px 0"></i></span><b>'+n+'</b></div>').join('')+'<div class="legend"><span><i style="background:var(--orange)"></i>Daily-limit complaint</span><span><i style="background:var(--teal)"></i>Everything else</span></div>';
