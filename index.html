@@ -235,6 +235,11 @@ p{margin:.4em 0}
 .nflow b{display:block;font:700 20px Inter,sans-serif}.nflow span{font-size:12.5px;color:var(--mut);line-height:1.35;display:block}.nflow em{font-style:normal;font-weight:700;color:var(--mut);align-self:center}
 @media (max-width:600px){.nflow em{display:none}.nflow div{flex:1 1 40%}}
 .pills{flex-wrap:nowrap;max-width:460px}.pills .pill{flex:1 1 0;min-width:0}
+.seg{display:inline-flex;background:#EEF5F5;border:1.5px solid var(--line);border-radius:99px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:99px;padding:7px 14px;font:600 13.5px Inter,sans-serif;color:var(--mut);cursor:pointer;min-height:34px}
+.seg button[aria-checked="true"]{background:var(--deep);color:#fff;box-shadow:0 2px 8px -2px rgba(6,52,58,.35)}
+@media (max-width:600px){.seg{margin-top:10px;width:100%}.seg button{flex:1;padding:7px 8px;font-size:12.5px}}
+.journey{align-items:start}
 </style></head><body>
 <header class="hero">
 <div class="wrap">
@@ -314,11 +319,11 @@ p{margin:.4em 0}
 <div class="sp"></div>
 <div class="card reveal"><p class="kicker">Where the numbers come from</p><h2 style="margin:0 0 4px">How 500 reviews become 119</h2>
 <div class="nflow"><div><b>500</b><span>app reviews the AI read (the other 52 of the 552 are YouTube comments, kept apart)</span></div><em>−</em><div><b>212</b><span>name no problem (most are happy)</span></div><em>−</em><div><b>169</b><span>complain about the daily limit or paying for Pro</span></div><em>=</em><div class="on"><b>119</b><span>name another problem. Most charts below use these.</span></div></div>
-<p class="mut" style="margin:10px 0 0;font-size:13.5px">The daily limit is a price complaint, not a reason bills stay unpaid, so we leave it out by default. Turn off "Hide daily-limit complaints" to put the 169 back in: the charts then use all 288 problem reviews.</p></div>
+<p class="mut" style="margin:10px 0 0;font-size:13.5px">The daily limit is a price complaint, not a reason bills stay unpaid, so we leave it out by default. Want to see them too? Press "All problems (288)" above the steps chart: 119 + 169 = 288.</p></div>
 <div class="sp"></div>
 <div class="card reveal">
 <div class="row" style="justify-content:space-between"><div><p class="kicker">The 5 steps</p><h2 style="margin:0">Where expenses get stuck</h2></div>
-<label class="toggle"><input type="checkbox" id="noLimit" checked>Hide daily-limit complaints</label></div>
+<div class="seg" role="radiogroup" aria-label="Which problems to show"><input type="checkbox" id="noLimit" checked hidden><button type="button" role="radio" data-v="1" aria-checked="true">Without daily limit (119)</button><button type="button" role="radio" data-v="0" aria-checked="false">All problems (288)</button></div></div>
 <p class="mut" id="jcap" style="margin:10px 0 0"></p>
 <div class="journey" id="journey"></div>
 <div class="legend"><span><i style="background:linear-gradient(var(--aqua),var(--teal))"></i>Share of problems at this step</span><span><i style="background:var(--orange)"></i>Biggest steps</span></div>
@@ -489,7 +494,7 @@ const pct=(a,b)=>Math.round(100*a/Math.max(1,b));
 function journey(){
  const rev=D.filter(d=>d.src!=='YouTube'),prob=rev.filter(d=>d.step!=='N'),use=$('noLimit').checked?prob.filter(d=>!d.reasons.includes('X')):prob;
  const S=['AD','SE','AG','PA','RE'],v=S.map(s=>use.filter(d=>d.step===s).length),mx=Math.max(...v);
- $('jcap').textContent=$('noLimit').checked?'Each bar shows what share of the '+use.length+' problems happen at that step. The 5 bars add up to 100%.':'Each bar shows what share of all '+use.length+' problems (daily limit included) happen at that step. The 5 bars add up to 100%.';
+ $('jcap').textContent=$('noLimit').checked?'Showing the 119 problems without the daily limit. Each bar shows what share happen at that step. The 5 bars add up to 100%.':'Showing all 288 problems: 119 other problems + 169 daily-limit complaints. Each bar shows what share happen at that step. The 5 bars add up to 100%.';
  $('journey').innerHTML=S.map((s,i)=>'<div class="st"><div class="col'+(v[i]>=mx*.9?' top':'')+'"><b>'+pct(v[i],use.length)+'%</b><i style="height:'+Math.max(4,76*v[i]/mx)+'%"></i></div><div class="ic">'+svg(s)+'</div><strong>'+(i+1)+'. '+STEP[s]+'</strong><small>'+v[i]+' reviews</small></div>').join('');
 }
 function types(){
@@ -512,7 +517,8 @@ function reasons(){
  $('rcap').textContent='Same '+use.length+' problems as above. The number shows how many give each reason. One review can give two reasons, so the numbers add up to more than '+use.length+'.'+(on?'':' Striped bar = daily limit.');
  $('reasons').innerHTML=top.map(([k,v])=>'<div class="rbar"><span class="t">'+esc(RS[k])+'</span><span class="tr"><i class="'+(k==='X'?'w':'')+'" style="width:'+(100*v/top[0][1])+'%"></i></span><b>'+v+'</b></div>').join('');
 }
-$('noLimit').onchange=()=>{journey();types();reasons()};
+$('noLimit').onchange=()=>{journey();types();reasons();document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-checked',String((b.dataset.v==='1')===$('noLimit').checked)))};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{$('noLimit').checked=b.dataset.v==='1';$('noLimit').onchange()});
 function results(){
  const rev=D.filter(d=>d.src!=='YouTube');
  journey();types();
