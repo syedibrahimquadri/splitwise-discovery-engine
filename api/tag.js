@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, SCHEMA, parseAndCheck, rules } from '../lib/engine.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-6';
-const GEMINI_MODELS = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
+const GEMINI_MODELS = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
 
 class GeminiError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
@@ -25,7 +25,7 @@ async function askGemini(messages, deadline) {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2000 } }),
-      signal: AbortSignal.timeout(Math.min(12000, left))
+      signal: AbortSignal.timeout(Math.min(10000, left))
     });
     } catch (e) {
       // Slow or unreachable: try the next model.
@@ -63,7 +63,10 @@ async function ask(client, messages) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  let body = {};
+  try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); }
+  catch (_) { body = { text: typeof req.body === 'string' ? req.body : '' }; } // plain text is fine too
+  if (!body || typeof body !== 'object') body = {};
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   if (text.length < 5) return res.status(400).json({ error: 'Please paste a post (at least a few words).' });
   if (text.length > 3000) return res.status(400).json({ error: 'Please paste a shorter post (under 3,000 characters).' });
