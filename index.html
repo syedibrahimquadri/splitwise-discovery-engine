@@ -234,7 +234,7 @@ p{margin:.4em 0}
 .nflow{display:flex;align-items:stretch;gap:8px;margin-top:12px;flex-wrap:wrap}.nflow div{flex:1 1 140px;background:#F1F8F8;border-radius:14px;padding:10px 12px}.nflow div.on{background:var(--orange);color:#fff}.nflow div.on span{color:#F1EAFE}
 .nflow b{display:block;font:700 20px Inter,sans-serif}.nflow span{font-size:12.5px;color:var(--mut);line-height:1.35;display:block}.nflow em{font-style:normal;font-weight:700;color:var(--mut);align-self:center}
 @media (max-width:600px){.nflow em{display:none}.nflow div{flex:1 1 40%}}
-.pills{flex-wrap:nowrap;max-width:640px}.pills .pill{flex:1 1 0;min-width:0}
+.pills{flex-wrap:nowrap;max-width:460px}.pills .pill{flex:1 1 0;min-width:0}
 </style></head><body>
 <header class="hero">
 <div class="wrap">
@@ -246,7 +246,6 @@ p{margin:.4em 0}
 <div class="pills">
 <div class="pill"><b data-count="28320">28,320</b><span>public posts collected (reviews, YouTube comments, articles)</span></div>
 <div class="pill"><b data-count="552">552</b><span>read by the AI: 500 app reviews + 52 YouTube comments</span></div>
-<div class="pill"><b data-count="22">22</b><span>picked for a hand check (not done yet)</span></div>
 </div>
 </div>
 <div class="scene" aria-hidden="true">
@@ -367,7 +366,7 @@ p{margin:.4em 0}
 </section>
 
 <section id="how" class="tab hide">
-<div class="card reveal"><p class="kicker">The pipeline</p><h2>From 28,320 posts to 22 for a hand check</h2><p class="mut">Each step keeps fewer posts and looks at them more closely.</p>
+<div class="card reveal"><p class="kicker">The pipeline</p><h2>From 28,320 posts to 552 read by the AI</h2><p class="mut">Each step keeps fewer posts and looks at them more closely.</p>
 <div class="funnel" id="funnel"></div></div>
 <div class="sp"></div>
 <div class="g2">
@@ -376,7 +375,7 @@ p{margin:.4em 0}
 <div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7h4v4H7zM13 7h4v4h-4M7 11c0 3-1 5-3 6M13 11c0 3-1 5-3 6"/></svg></div><p><b>Proof in the post.</b> The quote must match the post word for word.</p></div>
 <div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 5v4h-4M4 19v-4h4"/></svg></div><p><b>One fix, then a safe fallback.</b> A broken answer gets one repair try. If it is still broken, only the simple rules are shown.</p></div>
 <div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><p><b>Messy text welcome.</b> Hinglish and other languages are read for meaning. Off-topic posts are left out. Instructions hidden in a post are ignored.</p></div>
-<div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11l2 2 3-4"/></svg></div><p><b>Checked by a person.</b> 22 posts are being labelled by hand without seeing the AI's answers. Then we count how often the two agree.</p></div>
+<div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11l2 2 3-4"/></svg></div><p><b>Checked by a person: not done yet.</b> A person has not yet checked the AI's answers by hand, so there is no match score yet.</p></div>
 </div>
 <div class="card reveal"><p class="kicker">Why AI</p><h2>Keyword rules miss the meaning</h2><p class="mut">Two short examples, written like real posts, that simple word rules get wrong:</p>
 <div class="vs"><div><small>POST</small><p>"Paise wapas nahi diye, 3 hafte ho gaye"</p></div><div class="a"><small>WHAT RULES MISS</small><p>No English keyword at all, so rules see nothing. It is about paying.</p></div></div>
@@ -405,7 +404,7 @@ p{margin:.4em 0}
 <div class="chk"><div class="ic">2</div><p><b>Keep what matters.</b> Word rules keep posts about adding, seeing, agreeing, paying or marking paid.</p></div>
 <div class="chk"><div class="ic">3</div><p><b>Read closely.</b> The AI reads a random sample with the real star mix and fills in the same fixed answers for each post: step, reason, group, speed, how they paid, trust, need and a word-for-word quote.</p></div>
 <div class="chk"><div class="ic">4</div><p><b>Find themes.</b> Answers are counted by step, reason, problem type and group, with and without the daily-limit complaints.</p></div>
-<div class="chk"><div class="ic">5</div><p><b>Check.</b> Every quote is matched against the post. A person labels 22 posts without seeing the AI answers, and the match is scored (in progress). Wrong AI results are written down and fixed in the Evidence Log.</p></div>
+<div class="chk"><div class="ic">5</div><p><b>Check.</b> Every quote is matched against the post. A hand check of the AI's answers by a person has not been done yet. Wrong AI results are written down and fixed in the Evidence Log.</p></div>
 <div class="chk"><div class="ic">6</div><p><b>Compare.</b> Problem areas are compared on size, step, type, wider count, whether the brief allows a fix, and proof.</p></div>
 </div>
 </section>
@@ -541,7 +540,7 @@ $('more').onclick=()=>{shown+=12;browse()};
 /* how */
 let fdone=false;
 function funnel(){if(fdone)return;fdone=true;
- const F=[['28,320','Collected','20,499 Splitwise reviews (Play and App Store, India), 7,816 comments from 85 Indian YouTube videos, 5 articles.',100,''],['3,639','Kept','Posts that talk about adding, seeing, agreeing, paying or marking paid.',62,'l'],['552','Read closely by AI','500 reviews picked at random with the real star mix, plus all 52 YouTube comments about group bills.',40,'l'],['22','Hand check','22 posts are being labelled by a person without seeing the AI answers. The match score is added when this is done.',24,'s']];
+ const F=[['28,320','Collected','20,499 Splitwise reviews (Play and App Store, India), 7,816 comments from 85 Indian YouTube videos, 5 articles.',100,''],['3,639','Kept','Posts that talk about adding, seeing, agreeing, paying or marking paid.',62,'l'],['552','Read closely by AI','500 reviews picked at random with the real star mix, plus all 52 YouTube comments about group bills.',40,'l']];
  $('funnel').innerHTML=F.map(f=>'<div class="fs"><div class="fbar '+f[4]+'" style="width:0" data-w="'+f[3]+'">'+f[0]+'</div><p><b>'+f[1]+'.</b> '+f[2]+'</p></div>').join('');
  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.fbar').forEach(b=>b.style.width=Math.max(24,+b.dataset.w)+'%')));
 }
