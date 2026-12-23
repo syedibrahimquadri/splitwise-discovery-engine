@@ -80,6 +80,17 @@ blockquote{margin:12px 0 0;padding:14px 16px;border-radius:16px;background:var(-
 .rules{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
 .tag{display:inline-flex;align-items:center;background:#F1F8F8;border:1px solid var(--line);border-radius:99px;padding:3px 11px;margin:3px 5px 3px 0;font:500 13px Inter,sans-serif;color:var(--ink)}
 .tag.step{background:var(--deep);color:#fff;border-color:var(--deep)}
+.ty{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 11px 3px 8px;margin:3px 5px 3px 0;font:600 13px Inter,sans-serif;color:#fff}
+.ty.pr{background:#0B6E73}.ty.be{background:#C25E12}.ty.tr{background:#3E6FB0}.ty.mo{background:#F2C14E;color:#3A2A00}.ty.un{background:#E3ECEC;color:#3E5A60}
+.tbar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em;gap:12px;align-items:center;padding:8px 0}
+.tbar .t{font-size:14px;font-weight:600;line-height:1.3}.tbar .t small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.tstack{display:flex;height:18px;border-radius:99px;overflow:hidden;background:#EEF7F7}.tstack i{display:block;height:100%;transition:width .7s}
+.tbar b{font:700 15px Poppins,sans-serif;text-align:right}
+.tkey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 6px}
+.tkey div{border-radius:18px;padding:14px;background:#F4FAFA}.tkey b{display:block;font:700 26px Poppins,sans-serif}.tkey p{font-size:13px;color:var(--mut);line-height:1.35;margin:0}
+.tkey .ty{margin:0 0 6px}
+@media (max-width:900px){.tkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.tbar{grid-template-columns:minmax(0,1fr) 3.4em;gap:4px 10px}.tbar .tstack{grid-column:1/-1;grid-row:2}}
 .tag.warm{background:#FFF0E2;border-color:#F7D2B0;color:#7A3B00}
 /* results */
 .hl{background:linear-gradient(135deg,var(--deep),#0B5C61);color:#fff;border-radius:var(--r);padding:30px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;box-shadow:var(--sh)}
@@ -239,6 +250,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visibl
 <div class="legend"><span><i style="background:linear-gradient(var(--aqua),var(--teal))"></i>Share of problems at this step</span><span><i style="background:var(--orange)"></i>Biggest steps</span></div>
 </div>
 <div class="sp"></div>
+<div class="card reveal" id="typesCard">
+<div class="row" style="justify-content:space-between"><div><p class="kicker">What kind of problem</p><h2 style="margin:0">Is it the app, the people, the money or trust?</h2></div></div>
+<p class="mut" id="tcap" style="margin:10px 0 0"></p>
+<div class="tkey" id="tkey"></div>
+<h3 style="margin:22px 0 4px">Problem type at each step</h3>
+<p class="mut" style="margin:0 0 6px;font-size:14px">Each bar is one step. The colours show what kind of problem it is.</p>
+<div id="tsteps"></div>
+<div class="legend" id="tlegend"></div>
+<div class="note" style="margin-top:16px" id="tnote"></div>
+</div>
+<div class="sp"></div>
 <div class="g2">
 <div class="card reveal"><p class="kicker">Why</p><h2>Main reasons people give</h2><p class="mut">Posts that give each reason, out of 500 reviews. One post can give more than one. Striped = the daily-limit complaint.</p><div id="reasons"></div></div>
 <div class="card reveal"><p class="kicker">Bias check</p><h2>Complainers are louder</h2><p class="mut">Daily-limit complaints are 30% of all 20,499 reviews, and 93% of them are 1 to 2 stars. So every count is shown both ways.</p>
@@ -252,7 +274,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visibl
 <div class="card reveal">
 <p class="kicker">Evidence</p><h2>Browse the tagged posts</h2>
 <p class="mut">552 posts were read by AI. 27 YouTube comments were off-topic, so 525 are shown here.</p>
-<div class="filters"><input type="search" id="q" placeholder="Search words, like UPI or trip" aria-label="Search posts"><select id="fStep" aria-label="Step"></select><select id="fReason" aria-label="Reason"></select><select id="fGroup" aria-label="Group"></select><select id="fSrc" aria-label="Source"></select></div>
+<div class="filters"><input type="search" id="q" placeholder="Search words, like UPI or trip" aria-label="Search posts"><select id="fStep" aria-label="Step"></select><select id="fType" aria-label="Problem type"></select><select id="fReason" aria-label="Reason"></select><select id="fGroup" aria-label="Group"></select><select id="fSrc" aria-label="Source"></select></div>
 <p class="mut" id="fN" style="margin:6px 0 0;font-size:14px"></p>
 <div class="posts" id="list"></div>
 <button class="morebtn" id="more">Show more posts</button>
@@ -265,7 +287,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visibl
 <div class="sp"></div>
 <div class="g2">
 <div class="card reveal"><p class="kicker">Quality</p><h2>How the AI is kept honest</h2>
-<div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg></div><p><b>Fixed answer list.</b> The AI can only pick from set steps, reasons and groups. Anything else is flagged.</p></div>
+<div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg></div><p><b>Fixed answer list.</b> The AI can only pick from set steps, reasons and groups. Anything else is flagged. The problem type (product, behaviour, trust, money) comes from one fixed rule on the main reason, so it is the same on every tab.</p></div>
 <div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7h4v4H7zM13 7h4v4h-4M7 11c0 3-1 5-3 6M13 11c0 3-1 5-3 6"/></svg></div><p><b>Proof in the post.</b> The quote must match the post word for word.</p></div>
 <div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 5v4h-4M4 19v-4h4"/></svg></div><p><b>One fix, then a safe fallback.</b> A broken answer gets one repair try. If it is still broken, only the simple rules are shown.</p></div>
 <div class="chk"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><p><b>Messy text welcome.</b> Hinglish and other languages are read for meaning. Off-topic posts are left out. Instructions hidden in a post are ignored.</p></div>
@@ -297,6 +319,13 @@ const STEP={AD:'Adding the bill',SE:'Seeing who owes',AG:'Agreeing the amount',P
 const SK={added:'AD',seen:'SE',agreed:'AG',paid:'PA',recorded:'RE',none:'N'};
 const SHORT={AD:'Added',SE:'Seen',AG:'Agreed',PA:'Paid',RE:'Recorded'};
 const RS={X:'Daily limit or paying for Pro',T1:'Doubts the maths or split',T2:'Disagrees who took part',T3:'Wants to see the bill',G2:"Can't see who owes whom",P1:'Not sure payment went through',P2:'Wants to pay in the app (UPI)',A1:'Someone forgot',A2:'Paid outside, not marked',S1:'Shy or awkward to ask',S2:'Expects others to remember',M1:'Short of money',M2:'Waiting for others',G1:'Waits for trip or month end',U1:'Too small, no deadline',B:'App bug or crash',F:'Hard to sign up or use',pos:'Happy story',other:'Something else'};
+const TY={pr:'Product',be:'Behaviour',tr:'Trust',mo:'Money',un:'Not clear'};
+const TYD={pr:'The app makes it hard: limits, no pay button, bugs, confusing screens.',be:'People and habits: forgetting, feeling awkward, waiting for the trip to end.',tr:'Someone doubts the numbers or who should pay.',mo:'Short of money right now, waiting for salary.',un:'The post names a problem but not why.'};
+const RT={X:'pr',G2:'pr',P2:'pr',P1:'pr',T3:'pr',B:'pr',F:'pr',T1:'tr',T2:'tr',A1:'be',A2:'be',S1:'be',S2:'be',G1:'be',U1:'be',M2:'be',M1:'mo'};
+const TCOL={pr:'#0B6E73',be:'#C25E12',tr:'#3E6FB0',mo:'#F2C14E',un:'#C9D7D9'};
+const mainR=d=>d.reasons.find(r=>r!=='pos');
+const ptype=d=>d.step==='N'?'':(RT[mainR(d)]||'un');
+const tyChip=t=>t?'<span class="ty '+t+'">'+esc(TY[t])+'</span>':'';
 const GR={TR:'Trip',FL:'Flatmates',CP:'Couple',FR:'Friends outing',FA:'Family',CO:'Colleagues'};
 const GK={trip:'TR',flat:'FL',couple:'CP',friends:'FR',family:'FA',work:'CO'};
 const GNOTE={TR:'One person pays, the group settles when the trip ends.',FR:'Small bills. The app saves people from asking.',FL:'A running tab, settled every few months.',FA:'Little pressure to settle.',CP:'Many small bills. The tab may never close.',CO:'Too few posts to judge. Interviews needed.'};
@@ -335,6 +364,7 @@ $('go').onclick=async()=>{
  if(!t.relevant){$('resBody').innerHTML='<h3>Not about sharing money with a group</h3><p class="mut">The engine leaves posts like this out of the counts, so they don\'t skew the results.</p><span class="tag">Confidence: '+esc(t.confidence)+'</span>'+(b?rulesHtml(b):'');return}
  const sk=SK[t.step];
  $('resBody').innerHTML='<h3>'+(sk==='N'?'No problem in this post':'Stuck at step '+(['AD','SE','AG','PA','RE'].indexOf(sk)+1)+': '+esc(STEP[sk]))+'</h3>'+
+ (sk==='N'?'':'<p style="margin:2px 0 10px"><small class="mut">Problem type</small><br>'+tyChip(RT[t.reason]||'un')+'<span class="mut" style="font-size:13.5px">'+esc(TYD[RT[t.reason]||'un'])+'</span></p>')+
  '<div class="mini">'+mini(sk)+'</div>'+
  '<div class="big">'+svg(sk==='N'?'RE':sk)+'<div><small class="mut">Main reason</small><b>'+esc(RS[t.reason])+'</b>'+(t.other_reasons.length?'<div>'+tags(t.other_reasons,RS)+'</div>':'')+'</div></div>'+
  '<div class="fields"><div class="f"><small>Group</small><b>'+(t.groups.length?t.groups.map(g=>esc(GR[GK[g]])).join(', '):'Not said')+'</b></div><div class="f"><small>Speed</small><b>'+esc(SP[t.speed])+'</b></div><div class="f"><small>Settled by</small><b>'+esc(ME[t.method])+'</b></div><div class="f"><small>Trust</small><b>'+esc(TRU[t.trust])+'</b></div><div class="f"><small>Indian user</small><b>'+(t.india?'Yes':'Not clear')+'</b></div><div class="f"><small>Confidence</small><b>'+esc(t.confidence)+'</b></div></div>'+
@@ -350,10 +380,22 @@ function journey(){
  $('jcap').textContent=$('noLimit').checked?'Share of the '+use.length+' problems that are not about the daily limit.':'Share of all '+use.length+' problems in 500 reviews.';
  $('journey').innerHTML=S.map((s,i)=>'<div class="st"><div class="col'+(v[i]>=mx*.9?' top':'')+'"><b>'+pct(v[i],use.length)+'%</b><i style="height:'+Math.max(4,90*v[i]/mx)+'%"></i></div><div class="ic">'+svg(s)+'</div><strong>'+(i+1)+'. '+STEP[s]+'</strong><small>n = '+v[i]+'</small></div>').join('');
 }
-$('noLimit').onchange=journey;
+function types(){
+ const rev=D.filter(d=>d.src!=='YouTube'),yt=D.filter(d=>d.src==='YouTube'&&d.step!=='N');
+ const prob=rev.filter(d=>d.step!=='N'),use=$('noLimit').checked?prob.filter(d=>!d.reasons.includes('X')):prob;
+ const K=['pr','be','tr','mo','un'],cnt=L=>{const c={};K.forEach(k=>c[k]=0);L.forEach(d=>c[ptype(d)]++);return c};
+ const c=cnt(use),cy=cnt(yt);
+ $('tcap').textContent=($('noLimit').checked?'Out of the '+use.length+' problems that are not about the daily limit':'Out of all '+use.length+' problems')+' in 500 store reviews. Each problem gets one type, from its main reason.';
+ $('tkey').innerHTML=K.slice(0,4).map(k=>'<div>'+tyChip(k)+'<b>'+pct(c[k],use.length)+'%</b><p>n = '+c[k]+'. '+esc(TYD[k])+'</p></div>').join('');
+ const S=['AD','SE','AG','PA','RE'];
+ $('tsteps').innerHTML=S.map((s,i)=>{const L=use.filter(d=>d.step===s),cc=cnt(L);return '<div class="tbar"><span class="t">'+(i+1)+'. '+STEP[s]+'<small>n = '+L.length+'</small></span><span class="tstack">'+K.map(k=>cc[k]?'<i style="width:'+(100*cc[k]/Math.max(1,L.length))+'%;background:'+TCOL[k]+'" title="'+TY[k]+': '+cc[k]+'"></i>':'').join('')+'</span><b>'+(L.length?pct(Math.max(...K.map(k=>cc[k])),L.length)+'%':'')+'</b></div>'}).join('');
+ $('tlegend').innerHTML=K.map(k=>'<span><i style="background:'+TCOL[k]+'"></i>'+TY[k]+'</span>').join('')+'<span class="mut">Number = share of the biggest type at that step</span>';
+ $('tnote').innerHTML=ALERT+'<span><b>Watch the source.</b> Store reviews are written about the app, so they lean to product problems. In the '+yt.length+' YouTube comments that name a problem, behaviour is '+cy.be+' and product is '+cy.pr+'. People problems are likely bigger than reviews show. Interviews will test this.</span>';
+}
+$('noLimit').onchange=()=>{journey();types()};
 function results(){
  const rev=D.filter(d=>d.src!=='YouTube');
- journey();
+ journey();types();
  const rc={};rev.forEach(d=>d.reasons.forEach(r=>{if(r!=='pos')rc[r]=(rc[r]||0)+1}));
  const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,9);
  $('reasons').innerHTML=top.map(([k,v])=>'<div class="rbar"><span class="t">'+esc(RS[k])+'</span><span class="tr"><i class="'+(k==='X'?'w':'')+'" style="width:'+(100*v/top[0][1])+'%"></i></span><b>'+v+'</b></div>').join('');
@@ -363,14 +405,14 @@ function results(){
  $('groups').innerHTML=['TR','FR','FL','FA','CP','CO'].map(g=>{const s=rev.filter(d=>d.groups.includes(g)),h=s.filter(d=>d.step==='N').length,x=s.filter(d=>d.reasons.includes('X')).length,o=s.length-h-x,p=pct(h,s.length);
   return '<div class="gcard reveal"><div class="gtop"><div class="gic">'+svg(g)+'</div><div><h3>'+GR[g]+'</h3><small>'+s.length+' posts</small></div><div class="ring" style="background:conic-gradient(var(--teal) '+p*3.6+'deg,#E3F0F0 0)" title="'+p+'% happy"><span>'+p+'%</span></div></div><div class="stack"><i style="width:'+pct(h,s.length)+'%;background:var(--teal)"></i><i style="width:'+pct(x,s.length)+'%;background:var(--orange)"></i><i style="width:'+pct(o,s.length)+'%;background:#9FB6BA"></i></div><div class="gk"><span><i style="background:var(--teal)"></i>Happy '+h+'</span><span><i style="background:var(--orange)"></i>Daily limit '+x+'</span><span><i style="background:#9FB6BA"></i>Other problem '+o+'</span></div><p class="gnote">'+GNOTE[g]+'</p></div>'}).join('');
  const opt=(id,label,map,keys)=>{$(id).innerHTML='<option value="">'+label+'</option>'+keys.map(k=>'<option value="'+k+'">'+esc(map[k]||k)+'</option>').join('');$(id).onchange=()=>{shown=12;browse()}};
- opt('fStep','Any step',STEP,['AD','SE','AG','PA','RE','N']);opt('fReason','Any reason',RS,Object.keys(rc).concat('pos'));opt('fGroup','Any group',GR,Object.keys(GR));opt('fSrc','Any source',{},['Play Store','App Store','YouTube']);
+ opt('fStep','Any step',STEP,['AD','SE','AG','PA','RE','N']);opt('fType','Any problem type',TY,['pr','be','tr','mo','un']);opt('fReason','Any reason',RS,Object.keys(rc).concat('pos'));opt('fGroup','Any group',GR,Object.keys(GR));opt('fSrc','Any source',{},['Play Store','App Store','YouTube']);
  $('q').oninput=()=>{shown=12;browse()};
  browse();reveal();
 }
 let shown=12;
 function browse(){
- const f={s:$('fStep').value,r:$('fReason').value,g:$('fGroup').value,o:$('fSrc').value,q:$('q').value.trim().toLowerCase()};
- const L=D.filter(d=>(!f.s||d.step===f.s)&&(!f.r||d.reasons.includes(f.r))&&(!f.g||d.groups.includes(f.g))&&(!f.o||d.src===f.o)&&(!f.q||d.text.toLowerCase().includes(f.q)));
+ const f={t:$('fType').value,s:$('fStep').value,r:$('fReason').value,g:$('fGroup').value,o:$('fSrc').value,q:$('q').value.trim().toLowerCase()};
+ const L=D.filter(d=>(!f.t||ptype(d)===f.t)&&(!f.s||d.step===f.s)&&(!f.r||d.reasons.includes(f.r))&&(!f.g||d.groups.includes(f.g))&&(!f.o||d.src===f.o)&&(!f.q||d.text.toLowerCase().includes(f.q)));
  $('fN').textContent=L.length+' posts match';
  $('list').innerHTML=L.slice(0,shown).map(d=>'<article class="post'+(d.step!=='N'?' prob':'')+'"><div class="meta">'+esc(d.src)+(d.stars?' <span class="stars">'+'★'.repeat(d.stars)+'</span>':'')+' · '+esc(d.date)+'</div><p>'+esc(d.text)+'</p><div><span class="tag step">'+esc(STEP[d.step])+'</span>'+d.reasons.map(r=>'<span class="tag'+(r==='X'?' warm':'')+'">'+esc(RS[r]||r)+'</span>').join('')+d.groups.map(g=>'<span class="tag">'+esc(GR[g])+'</span>').join('')+'</div></article>').join('');
  $('more').classList.toggle('hide',shown>=L.length);
