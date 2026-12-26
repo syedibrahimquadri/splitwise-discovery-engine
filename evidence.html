@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Evidence Log | Splitwise discovery engine</title>
+<meta property="og:title" content="AI Evidence Log | Splitwise discovery engine"><meta property="og:description" content="Where the data came from, how the AI was checked, and where its answers were corrected."><meta name="theme-color" content="#06343A"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%23E8792B%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 font-family=%27Arial%27 font-weight=%27700%27 fill=%27%2306343A%27%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--deep:#06343A;--deep2:#0A4A50;--teal:#0B6E73;--aqua:#85CED1;--mist:#EAF6F6;--ink:#10343B;--mut:#56737A;--line:#DCEFEF;--sun:#FFC145;--orange:#7439DA;--amber:#3E0C94;--card:#fff;--r:26px;--sh:0 1px 2px rgba(6,52,58,.06),0 12px 32px -12px rgba(6,52,58,.18)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--mist);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em}
+a{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* hero */
+.hero{position:relative;background:radial-gradient(1200px 500px at 85% -10%,#138B90 0%,transparent 60%),radial-gradient(700px 400px at -10% 110%,#0E5E63 0%,transparent 60%),linear-gradient(160deg,var(--deep) 0%,var(--deep2) 100%);color:#fff;overflow:hidden;padding:34px 0 0}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,rgba(6,52,58,.35))}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px Inter,sans-serif;color:#CFEDEE}
+.brand i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--sun),var(--orange));display:grid;place-items:center;color:var(--deep);font-style:normal;font-weight:800}
+.badge{margin-left:auto;font:500 13px Inter,sans-serif;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:99px;color:#E6F6F6}
+.hgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center;padding:30px 0 34px;position:relative;z-index:1}
+.hero h1{font-size:clamp(34px,5.6vw,60px);line-height:1.02;margin:0 0 16px;font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--sun),#FFD98A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:#CDEAEB;max-width:560px;margin:0 0 24px}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);border-radius:18px;padding:12px 16px;min-width:130px}
+.pill b{display:block;font:700 26px/1.1 Inter,sans-serif;color:#fff}.pill span{font-size:13px;color:#BFE3E4}
+.scene{position:relative}
+.scene svg{width:100%;height:auto;display:block}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('animateMotion').forEach(a=>a.remove());
+/* tabs */
+.tabsbar{position:sticky;top:0;z-index:20;background:rgba(234,246,246,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;padding:10px 0;overflow-x:auto}
+.tabs button{flex:none;display:flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:0 20px;min-height:46px;font:600 15px Inter,sans-serif;background:transparent;color:var(--mut);cursor:pointer;transition:.2s}
+.tabs button svg{width:18px;height:18px}
+.tabs button[aria-selected=true]{background:var(--deep);color:#fff;box-shadow:0 8px 20px -8px rgba(6,52,58,.6)}
+.tabs button:hover:not([aria-selected=true]){background:#fff;color:var(--ink)}
+section.tab{padding:34px 0 80px}
+.hide{display:none!important}
+.card{background:var(--card);border-radius:var(--r);padding:26px;box-shadow:var(--sh)}
+.kicker{font:600 13px Inter,sans-serif;color:var(--teal);margin:0 0 6px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px}
+h3{font-size:19px;margin:0 0 6px;line-height:1.25}
+.mut{color:var(--mut)}
+.g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.sp{height:20px}
+/* try */
+textarea{width:100%;min-height:170px;font:16px/1.55 Inter,sans-serif;border:2px solid var(--line);border-radius:20px;padding:16px;background:#F7FCFC;color:var(--ink);resize:vertical;transition:.2s}
+textarea:focus{outline:0;border-color:var(--aqua);box-shadow:0 0 0 5px rgba(133,206,209,.35);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px;transition:.15s}
+.chip:hover{border-color:var(--aqua);transform:translateY(-1px)}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.go{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:99px;min-height:54px;padding:0 28px;font:700 16px Inter,sans-serif;background:linear-gradient(135deg,var(--teal),#0E8C92);color:#fff;cursor:pointer;box-shadow:0 12px 24px -10px rgba(11,110,115,.7);transition:.2s}
+.go:hover{transform:translateY(-2px)}.go:disabled{opacity:.6;transform:none}
+.go svg{width:20px;height:20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.count{margin-left:auto;font-size:13px;color:var(--mut)}
+.res{position:relative;overflow:hidden}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.f{background:#F4FAFA;border-radius:16px;padding:12px 14px}
+.f small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.f b{font:600 15px Inter,sans-serif}
+.sk{height:14px;border-radius:8px;background:linear-gradient(90deg,#E3F2F2,#F4FAFA,#E3F2F2);background-size:200% 100%;animation:sh 1.6s infinite;margin-top:6px}
+@keyframes sh{to{background-position:-200% 0}}
+.mini{display:flex;align-items:center;margin:16px 0 6px}
+.mini span{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut);text-align:center;position:relative}
+.mini span::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.mini span:first-child::before{display:none}
+.mini i{width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid var(--line);z-index:1;display:grid;place-items:center;font-style:normal;font:700 13px Inter,sans-serif;color:var(--mut)}
+.mini span.hit{color:var(--ink);font-weight:600}.mini span.hit i{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 0 0 6px rgba(116,57,218,.2)}
+.big{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#F0E8FD,#F6F1FE);border:1.5px solid #CBB5F2;border-radius:18px;padding:14px 16px;margin:10px 0}
+.big svg{flex:none;width:34px;height:34px}
+.big b{font:700 18px Inter,sans-serif;display:block;line-height:1.2}
+blockquote{overflow-wrap:anywhere;margin:12px 0 0;padding:14px 16px;border-radius:16px;background:var(--deep);color:#E8F7F7;font-style:italic;position:relative}
+.ok{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;color:#0B6E73;background:#E2F4F3;border-radius:99px;padding:4px 10px}
+.bad{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;color:var(--amber);background:#EDE4FD;border-radius:99px;padding:4px 10px}
+.note{border-radius:18px;padding:14px 16px;background:#F3EDFE;border:1.5px solid #CFBCF0;color:#290863;display:flex;gap:12px;align-items:flex-start}
+.note svg{flex:none;width:22px;height:22px;margin-top:2px}
+.rules{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+.tag{display:inline-flex;align-items:center;background:#F1F8F8;border:1px solid var(--line);border-radius:99px;padding:3px 11px;margin:3px 5px 3px 0;font:500 13px Inter,sans-serif;color:var(--ink)}
+.tag.step{background:var(--deep);color:#fff;border-color:var(--deep)}
+.ty{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 11px 3px 8px;margin:3px 5px 3px 0;font:600 13px Inter,sans-serif;color:#fff}
+.ty.pr{background:#0B6E73}.ty.be{background:#561FB5}.ty.tr{background:#3E6FB0}.ty.mo{background:#F2C14E;color:#3A2A00}.ty.un{background:#E3ECEC;color:#3E5A60}
+.tbar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 9.5em;gap:12px;align-items:center;padding:8px 0}
+.tbar .t{font-size:14px;font-weight:600;line-height:1.3}.tbar .t small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.tstack{display:flex;height:18px;border-radius:99px;overflow:hidden;background:#EEF7F7}.tstack i{display:block;height:100%;transition:width .7s}
+.tbar b{font:600 13.5px Inter,sans-serif;text-align:right;line-height:1.3}
+.tkey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0 6px}
+.tkey div{border-radius:18px;padding:14px;background:#F4FAFA}.tkey b{display:block;font:700 26px Inter,sans-serif}.tkey p{font-size:13px;color:var(--mut);line-height:1.35;margin:0}
+.tkey .ty{margin:0 0 6px}
+@media (max-width:900px){.tkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.tbar{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.tbar .tstack{grid-column:1/-1;grid-row:2}}
+.tag.warm{background:#EDE4FD;border-color:#CBB5F2;color:#2F0971}
+/* results */
+.hl{background:linear-gradient(135deg,var(--deep),#0B5C61);color:#fff;border-radius:var(--r);padding:30px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;box-shadow:var(--sh)}
+.hl .num{font:800 clamp(54px,8vw,88px)/1 Inter,sans-serif;background:linear-gradient(180deg,#fff,var(--aqua));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl h2{color:#fff}.hl p{color:#CDEAEB;margin:0}
+.toggle{display:inline-flex;align-items:center;gap:12px;cursor:pointer;user-select:none;font:600 14px Inter,sans-serif;background:#F1F8F8;border-radius:99px;padding:6px 14px 6px 6px;border:1.5px solid var(--line)}
+.toggle input{appearance:none;width:46px;height:28px;border-radius:99px;background:#C9DFE0;position:relative;cursor:pointer;transition:.2s;margin:0}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked{background:var(--teal)}.toggle input:checked::after{left:21px}
+.journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end;margin-top:22px}
+.st{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.col{width:100%;max-width:120px;height:230px;border-radius:22px;background:repeating-linear-gradient(135deg,#F1F8F8 0 8px,#EAF4F4 8px 16px);position:relative;overflow:hidden}
+.col i{position:absolute;left:0;right:0;bottom:0;border-radius:22px;background:linear-gradient(180deg,var(--aqua),var(--teal));transition:height .7s cubic-bezier(.2,.8,.2,1)}
+.col.top i{background:linear-gradient(180deg,#A272F4,var(--orange))}
+.col b{position:absolute;left:0;right:0;top:10px;font:800 22px Inter,sans-serif;color:var(--deep);z-index:1}
+.st .ic{width:44px;height:44px;border-radius:14px;background:var(--mist);display:grid;place-items:center;color:var(--teal)}
+.st .ic svg{width:22px;height:22px}
+.st strong{font:600 14px/1.25 Inter,sans-serif}.st small{color:var(--mut);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.rbar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;padding:7px 0}
+.rbar .t{font-size:14px;font-weight:500;line-height:1.3}
+.rbar .tr{height:14px;background:#EEF7F7;border-radius:99px;overflow:hidden}
+.rbar .tr i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .7s}
+.rbar .tr i.w{background:repeating-linear-gradient(135deg,var(--orange) 0 6px,#9161E4 6px 12px)}
+.rbar b{font:700 15px Inter,sans-serif;text-align:right}
+.gcard{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+.gtop{display:flex;align-items:center;gap:12px}
+.gic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#E2F4F3,#F2FAFA);color:var(--teal)}
+.gic svg{width:24px;height:24px}
+.gtop h3{margin:0}.gtop small{color:var(--mut)}
+.ring{margin-left:auto;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:700 14px Inter,sans-serif;color:var(--deep);position:relative}
+.ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+.ring span{position:relative}
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#EEF7F7}
+.stack i{display:block;height:100%}
+.gk{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}
+.gk span{display:inline-flex;align-items:center;gap:5px}.gk i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.gnote{font-size:14px;color:var(--ink);margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}
+select,input[type=search]{font:15px Inter,sans-serif;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:0 12px}
+input[type=search]{flex:1 1 220px}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+.post{background:#fff;border-radius:20px;padding:18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px;border-top:5px solid var(--aqua)}
+.post.prob{border-top-color:var(--orange)}
+.post .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);font-weight:600}
+.post .stars{color:#4D0FB8;letter-spacing:1px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--teal);text-decoration:underline;cursor:pointer}
+.post p{margin:0;font-size:15px;overflow-wrap:anywhere}
+.morebtn{display:block;margin:20px auto 0;border:1.5px solid var(--line);background:#fff;border-radius:99px;min-height:48px;padding:0 26px;font:600 15px Inter,sans-serif;color:var(--ink);cursor:pointer}
+/* how */
+.funnel{display:grid;gap:10px;margin-top:20px}
+.fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:center}
+.fbar{height:62px;border-radius:18px;display:flex;align-items:center;padding:0 18px;color:#fff;font:800 24px Inter,sans-serif;background:linear-gradient(90deg,var(--deep),var(--teal));box-shadow:var(--sh);transition:width .8s}
+.fbar.l{background:linear-gradient(90deg,var(--teal),#3FA7AB)}.fbar.s{background:linear-gradient(90deg,var(--orange),#986AE7)}
+.fs p{margin:0;font-size:15px}.fs p b{font-family:Inter,sans-serif}
+.qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin-top:18px}
+.qc{background:#fff;border-radius:var(--r);padding:22px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px}
+.qc .qn{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.qc h3{margin:0;font-size:17px;line-height:1.35}.qc .num{flex:none;width:30px;height:30px;border-radius:10px;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 14px Inter,sans-serif}
+.qc p{margin:0;font-size:15px}.qc .big2{font:700 15px Inter,sans-serif;color:var(--teal)}
+.qc q{display:block;quotes:none;background:#F4FAFA;border-left:4px solid var(--aqua);border-radius:12px;padding:10px 12px;font-style:italic;font-size:14.5px;overflow-wrap:anywhere}
+.qc q small{display:block;font-style:normal;color:var(--mut);font-size:12.5px;margin-top:4px}
+.ev{align-self:flex-start;border-radius:99px;padding:3px 11px;font:600 12.5px Inter,sans-serif}
+.ev.s{background:#DDF3EE;color:#0B5C57}.ev.m{background:#E6EEF8;color:#2D5590}.ev.l{background:#EDE4FD;color:#2F0971}
+.otab{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;margin-top:14px}
+.otab th{text-align:left;font:600 12.5px Inter,sans-serif;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line)}
+.otab td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.otab td b{font-family:Inter,sans-serif}.otab .no{color:#2F0971;font-weight:600}.otab .yes{color:#0B5C57;font-weight:600}
+.owrap{overflow-x:auto}
+.src td:nth-child(2),.src td:nth-child(3){white-space:nowrap}
+@media (max-width:700px){.otab thead{display:none}.otab tr{display:block;border:1px solid var(--line);border-radius:16px;padding:6px 10px;margin:10px 0}.otab td{display:block;border:0;padding:4px 0}.otab td[data-h]::before{content:attr(data-h)": ";font-weight:600;color:var(--mut);font-size:12.5px}}
+.chk{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk .ic{flex:none;width:40px;height:40px;border-radius:13px;background:#E2F4F3;color:var(--teal);display:grid;place-items:center;font:700 16px Inter,sans-serif}
+.chk .ic svg{width:20px;height:20px}
+.chk p{margin:0;font-size:15px}.chk b{font-family:Inter,sans-serif;font-weight:600}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.vs div{border-radius:18px;padding:16px;background:#F4FAFA}
+.vs div.a{background:linear-gradient(135deg,#E2F4F3,#F4FAFA);border:1.5px solid var(--aqua)}
+.vs small{font-weight:700;font-size:12px;color:var(--mut)}
+footer{background:var(--deep);color:#BFE3E4;padding:28px 0;font-size:14px}
+footer a{color:#fff}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+button:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (max-width:900px){.hgrid{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.scene{max-width:560px}}
+@media (max-width:600px){.wrap{padding:0 16px}.hero{padding-top:22px}.lead{font-size:16px}.pill{min-width:0;flex:1 1 40%}.pill b{font-size:22px}
+.card{padding:20px}.hl{grid-template-columns:1fr;padding:24px}.journey{gap:6px}.col{height:170px;border-radius:16px}.col i{border-radius:16px}.col b{font-size:15px}.st strong{font-size:12px}.st small{font-size:11px}.st .ic{width:36px;height:36px}
+.rbar{grid-template-columns:minmax(0,1fr) 3em;gap:4px 10px}.rbar .tr{grid-column:1/-1;grid-row:2}.fields{grid-template-columns:1fr}.fs{grid-template-columns:1fr;gap:6px}.vs{grid-template-columns:1fr}.tabs button{padding:0 14px}.count{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
+
+/* compact type: smaller, calmer text that takes less space */
+body{font-size:14.5px;line-height:1.55}
+h1,h2,h3,.disp{letter-spacing:-.02em;font-weight:700}
+.hgrid{padding:22px 0 26px;gap:24px}
+.hero h1{font-size:clamp(28px,3.8vw,42px);line-height:1.08;margin:0 0 12px;font-weight:700}
+.lead{font-size:15.5px;margin:0 0 18px}
+.pill{padding:9px 13px;border-radius:14px;min-width:112px}.pill b{font-size:19px}.pill span{font-size:12px}
+.brand{font-size:14px}.badge{font-size:12px;padding:5px 10px}
+.tabs{padding:8px 0;gap:4px}.tabs button{min-height:38px;padding:0 14px;font-size:13.5px;font-weight:600}.tabs button svg{width:16px;height:16px}
+section.tab{padding:24px 0 56px}
+.card{padding:20px;border-radius:20px}
+.kicker{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin:0 0 4px}
+h2{font-size:clamp(18px,1.9vw,22px);line-height:1.25;margin:0 0 6px}
+h3{font-size:15.5px;line-height:1.3}
+.sp{height:14px}
+.g2,.g3{gap:14px}
+textarea{font-size:14.5px;min-height:130px;border-radius:14px;padding:12px 14px}
+.chips{margin:10px 0}.chip{font-size:13px;min-height:34px;padding:6px 12px}
+.go{min-height:44px;padding:0 20px;font-size:14.5px;font-weight:600}
+.count{font-size:12px}
+.big b{font-size:15.5px}
+.tag,.ty{font-size:12px;padding:2px 9px}
+.tkey b{font-size:20px}.tkey div{padding:12px;border-radius:14px}.tkey p{font-size:12.5px}
+.hl{padding:20px 22px;gap:18px;border-radius:20px}.hl .num{font-size:clamp(40px,5vw,58px);font-weight:700}.hl h2{font-size:clamp(17px,1.8vw,21px)}.hl p{font-size:14px}
+.col b{font-size:17px;font-weight:700}
+.fbar{height:46px;font-size:18px;font-weight:700;border-radius:14px}
+.rbar,.tbar{padding:5px 0}.rbar .t,.tbar .t{font-size:13px}.rbar b{font-size:13.5px}
+.post p{font-size:13.5px}
+.qa{gap:14px;margin-top:14px}.qc{padding:18px;gap:8px;border-radius:18px}.qc h3{font-size:15px}.qc p{font-size:13.5px}.qc .big2{font-size:13.5px;font-weight:600}.qc q{font-size:13.5px}.qc .num{width:26px;height:26px;font-size:12.5px;border-radius:8px}
+.chk{padding:9px 0}.chk p{font-size:14px}.chk .ic{width:34px;height:34px;border-radius:10px;font-size:14px}
+.otab{font-size:13px}.otab td{padding:9px 8px}
+.note{font-size:13.5px}
+p{margin:.4em 0}
+.scene{max-width:440px;justify-self:end;width:100%}
+.col{height:170px;border-radius:14px}.col i{border-radius:14px}
+.toggle{font-size:13px;padding:6px 12px 6px 6px}
+.st strong{font-size:13px}.st small{font-size:12px}
+@media (max-width:900px){.scene{justify-self:start;max-width:400px}}
+@media (max-width:600px){body{font-size:14px}.hero h1{font-size:26px}.lead{font-size:14px;margin-bottom:14px}.card{padding:16px}.tabs button{padding:0 11px;font-size:13px}.scene{display:none}.hgrid{padding:16px 0 18px}.pills{flex-wrap:nowrap;gap:6px}.pill{flex:1 1 0;min-width:0;padding:8px 10px}.pill b{font-size:16px}.pill span{font-size:11px;line-height:1.3;display:block}.badge{display:none}.brand{font-size:13.5px}.tabs button svg{display:none}.tabs button{padding:0 10px;font-size:13px;min-height:34px}}
+.hero{background:radial-gradient(900px 420px at 85% -10%,#BFE6E8 0%,transparent 60%),linear-gradient(160deg,#F3FBFB 0%,#DDF1F2 100%)!important;color:var(--ink)!important}
+.hero::after{display:none}.hero h1{color:#0B2A30!important}.hero h1 em{background:none!important;color:#561FB5!important;-webkit-text-fill-color:#561FB5}
+.lead{color:#46636A!important}.pill{background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(6,52,58,.06),0 8px 20px -10px rgba(6,52,58,.18)}.pill b{color:#0B6E73!important}.pill span{color:#56737A!important}
+.brand{color:#0B2A30!important}.badge{background:#fff!important;color:#0B6E73!important;border-color:#CFEDEE!important}
+.scene svg text{fill:#10343B}body{background:#F6FBFB}
+.brand i{background:linear-gradient(135deg,#FFC145,#E8792B)!important;color:#06343A!important}
+
+.nflow{display:flex;align-items:stretch;gap:8px;margin-top:12px;flex-wrap:wrap}.nflow div{flex:1 1 140px;background:#F1F8F8;border-radius:14px;padding:10px 12px}.nflow div.on{background:var(--orange);color:#fff}.nflow div.on span{color:#F1EAFE}
+.nflow b{display:block;font:700 20px Inter,sans-serif}.nflow span{font-size:12.5px;color:var(--mut);line-height:1.35;display:block}.nflow em{font-style:normal;font-weight:700;color:var(--mut);align-self:center}
+@media (max-width:600px){.nflow em{display:none}.nflow div{flex:1 1 40%}}
+.pills{flex-wrap:nowrap;max-width:460px}.pills .pill{flex:1 1 0;min-width:0}
+.seg{display:inline-flex;background:#EEF5F5;border:1.5px solid var(--line);border-radius:99px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:99px;padding:7px 14px;font:600 13.5px Inter,sans-serif;color:var(--mut);cursor:pointer;min-height:34px}
+.seg button[aria-checked="true"]{background:var(--deep);color:#fff;box-shadow:0 2px 8px -2px rgba(6,52,58,.35)}
+@media (max-width:600px){.seg{margin-top:10px;width:100%}.seg button{flex:1;padding:7px 8px;font-size:12.5px}}
+.journey{align-items:start}
+.goal{margin:0 0 14px;max-width:560px;background:rgba(255,255,255,.75);border-radius:14px;padding:10px 14px;font-size:13.5px;line-height:1.45}.goal b{color:var(--deep)}
+.hlinks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;font-weight:600}.hlinks a{color:var(--teal);text-decoration:none}.hlinks a:hover{text-decoration:underline}
+.ckgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}.ckgrid div{background:#F1F8F8;border-radius:14px;padding:12px 14px}.ckgrid b{display:block;font:700 20px Inter,sans-serif;color:var(--deep)}.ckgrid span{font-size:13px;color:var(--mut);line-height:1.4;display:block}.ckgrid div.warn b{color:var(--sun)}
+.score{font-weight:700;color:var(--deep);font-size:16px}.score small{display:block;font-weight:400;color:var(--mut);font-size:11.5px;white-space:nowrap}.dl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.dl a{font:600 13px Inter,sans-serif;color:var(--deep);background:#F1F8F8;border-radius:99px;padding:7px 14px;text-decoration:none}.dl a:hover{background:#E3F0F0}
+.why{margin-top:12px;max-width:560px;background:rgba(255,255,255,.75);border-radius:14px;padding:8px 14px;font-size:13.5px;color:var(--ink)}
+.why summary{cursor:pointer;font-weight:600;color:var(--teal);padding:2px 0}.why ol{margin:8px 0 4px;padding-left:20px}.why li{margin:0 0 6px}.why p{margin:0 0 4px;color:var(--mut)}
+</style>
+<style>
+.ev-nav{display:flex;flex-wrap:wrap;gap:6px 8px;padding:10px 0}.ev-nav a{font:600 13.5px Inter,sans-serif;color:var(--ink);text-decoration:none;border-radius:99px;padding:8px 14px;background:#fff;box-shadow:0 1px 2px rgba(6,52,58,.06)}.ev-nav a.back{background:var(--deep);color:#fff}.ev-nav a:hover{background:#E3F0F0}.ev-nav a.back:hover{background:var(--deep);opacity:.9}
+.slot{border:2px dashed #B7CFD2;border-radius:16px;padding:16px;margin-top:12px;background:#FAFDFD}.slot b{font-size:15px}
+.stat{display:inline-block;background:var(--sun);color:#06343A;font-weight:700;border-radius:99px;padding:3px 12px;font-size:13px;margin-bottom:8px}
+.reveal{opacity:1;transform:none}
+section.ev{scroll-margin-top:16px}
+</style></head><body>
+<header class="hero"><div class="wrap">
+<div class="brand"><i>₹</i>Splitwise discovery engine<span class="badge">AI Evidence Log · Dec 2026</span></div>
+<div style="padding:18px 0 22px;max-width:760px">
+<h1>AI Evidence Log: <em>how we know what the AI says</em></h1>
+<p class="lead">Where the posts came from, how the AI&#x27;s answers are checked, and where we caught the AI (or our own method) being wrong. Made by Syed Ibrahim Quadri.</p>
+<div class="pills"><div class="pill"><b>448</b><span>Indian posts read by the AI</span></div><div class="pill"><b>3</b><span>AI results we rejected or corrected</span></div><div class="pill"><b>Not done yet</b><span>hand check of 20 posts</span></div></div>
+</div></div></header>
+<div class="tabsbar"><div class="wrap"><nav class="ev-nav" aria-label="Sections"><a class="back" href="/">← Back to the engine</a><a href="#sources">1. Sources</a><a href="#hand">2. Hand check</a><a href="#fixes">3. AI corrections</a><a href="#checks">4. Built-in checks</a><a href="#limits">5. Limits</a></nav></div></div>
+<main class="wrap">
+<div class="sp"></div>
+<section id="sources" class="ev card reveal"><p class="kicker">1 · Sources and volume</p><h2>Where the posts come from, and how many</h2>
+<p class="mut">Public pages only, no log-ins. Collected 20 and 21 Dec 2026. We count only posts from India. The Play Store does not say where a reviewer lives, so we kept only Play reviews with Indian signs, like UPI, GPay, ₹ or Hindi words.</p>
+<div class="owrap"><table class="otab"><thead><tr><th>Source</th><th>How we collected it</th><th>Collected</th><th>Indian and about splitting</th><th>Read by the AI</th><th>About sharing money</th></tr></thead><tbody><tr><td data-h="Source"><b>App Store reviews, India store</b></td><td data-h="How we collected it">Apple&#x27;s public review feed</td><td data-h="Collected">500</td><td data-h="Indian and about splitting">257</td><td data-h="Read by the AI">257</td><td data-h="About sharing money">247</td></tr><tr><td data-h="Source"><b>Play Store reviews</b></td><td data-h="How we collected it">Public store pages, no log-in</td><td data-h="Collected">19,999</td><td data-h="Indian and about splitting">about 300 have Indian signs; 139 of them are about splitting</td><td data-h="Read by the AI">139</td><td data-h="About sharing money">126</td></tr><tr><td data-h="Source"><b>YouTube comments, 85 Indian videos</b></td><td data-h="How we collected it">YouTube&#x27;s official data service</td><td data-h="Collected">7,816</td><td data-h="Indian and about splitting">52 about group bills</td><td data-h="Read by the AI">52</td><td data-h="About sharing money">25</td></tr><tr><td data-h="Source"><b>Indian blogs and articles</b></td><td data-h="How we collected it">Read by hand</td><td data-h="Collected">5</td><td data-h="Indian and about splitting">5</td><td data-h="Read by the AI">background only</td><td data-h="About sharing money">-</td></tr><tr><td data-h="Source"><b>Total used</b></td><td data-h="How we collected it">Rows above</td><td data-h="Collected">28,320</td><td data-h="Indian and about splitting">448</td><td data-h="Read by the AI">448</td><td data-h="About sharing money">398</td></tr><tr><td data-h="Source"><b>Google Pay and PhonePe reviews</b></td><td data-h="How we collected it">Public store pages</td><td data-h="Collected">80,000 scanned</td><td data-h="Indian and about splitting">26 mention splitting</td><td data-h="Read by the AI">not used (too few)</td><td data-h="About sharing money">-</td></tr><tr><td data-h="Source"><b>Reddit</b></td><td data-h="How we collected it">Blocks automated tools</td><td data-h="Collected">0</td><td data-h="Indian and about splitting">11 posts copied by hand in a browser</td><td data-h="Read by the AI">quotes only, never counted</td><td data-h="About sharing money">-</td></tr></tbody></table></div>
+<p class="mut" style="margin:12px 0 0">From the 398 posts about sharing money: 115 are happy and 283 name a problem. 147 problems are about the daily limit and 56 ask for UPI inside the app. The other 80 are what the engine&#x27;s main chart uses. <a href="/india-posts.csv" download>Download all 398 tagged posts ↓</a></p></section>
+<div class="sp"></div>
+<section id="hand" class="ev card reveal"><p class="kicker">2 · Hand check (golden set)</p><h2>A person labels 20 posts, then we compare with the AI</h2>
+<span class="stat">Not done yet</span>
+<p>The brief asks for about 20 posts labelled by a person, and how often the AI agrees. <b>This has not been done yet</b>, so there is no score here.</p>
+<p class="mut">How it will be done: we pick 20 of the 398 Indian posts, spread over App Store India, Play Store and YouTube, and happy and unhappy posts. A person reads each post and picks the step and main reason, without seeing the AI&#x27;s answer. Then we count how many match, and list every post where they differ.</p>
+<div class="slot"><b>Result will go here:</b> same step in __ of 20 posts, same main reason in __ of 20 posts, and the posts where the person and the AI differ.
+<div class="owrap"><table class="otab"><thead><tr><th>Post</th><th>Source</th><th>Person&#x27;s answer (step and reason)</th><th>AI&#x27;s answer</th><th>Same?</th></tr></thead><tbody><tr><td data-h="Post">G01 to G20</td><td data-h="Source">App Store India, Play Store, YouTube</td><td data-h="Person&#x27;s answer (step and reason)">to be filled</td><td data-h="AI&#x27;s answer">to be filled</td><td data-h="Same?">to be filled</td></tr></tbody></table></div></div>
+<div class="note" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span><b>Not a check by a person:</b> earlier, a second AI (ChatGPT) answered the same questions for 22 posts from our older, mixed set. The two AIs agreed on the main reason for 18 of 22 and the step for 17 of 22. Two AIs agreeing does not show either is right, and only 4 of those 22 posts are Indian, so this is not used as our check.</span></div></section>
+<div class="sp"></div>
+<section id="fixes" class="ev card reveal"><p class="kicker">3 · AI output rejected or corrected</p><h2>Three times we caught a wrong result, and what changed</h2>
+<div class="owrap"><table class="otab"><thead><tr><th>#</th><th>What the AI (or our first method) said</th><th>How we checked it</th><th>What we changed</th></tr></thead><tbody><tr><td data-h="#">1</td><td data-h="What the AI (or our first method) said">"The Play Store reviews are Indian, because we collected them from the India store."</td><td data-h="How we checked it">We searched all 20,499 store reviews for Indian signs (UPI, ₹, Hindi words). Only 301 (1.5%) had them. In our first set of 500, only about 29 were clearly Indian. The store&#x27;s India setting does not mean the reviewer lives in India.</td><td data-h="What we changed"><b>Corrected.</b> We rebuilt the data with Indian posts only: App Store India, Play reviews with Indian signs, and Indian YouTube videos (448 posts). The old numbers are kept for the record.</td></tr><tr><td data-h="#">2</td><td data-h="What the AI (or our first method) said">"Most problems (58%) happen at step 1, adding the bill." (first run)</td><td data-h="How we checked it">We read the step 1 posts: 168 of 180 were about the daily limit on adding bills, added with the 2023 price change, and 93% of them gave 1 or 2 stars.</td><td data-h="What we changed"><b>Rejected as the headline.</b> Every count is now shown with and without the daily limit (147 posts). Without it, and without UPI asks, the 80 problems are spread over all 5 steps.</td></tr><tr><td data-h="#">3</td><td data-h="What the AI (or our first method) said">"715 YouTube comments are about splitting bills." (keyword filter)</td><td data-h="How we checked it">We read them. Most were about personal loans to friends, travel tips or app ads, not group bills.</td><td data-h="What we changed"><b>Rejected the filter.</b> A stricter filter kept 52, and the AI marked only 25 of those as truly about sharing money in a group.</td></tr></tbody></table></div>
+<p class="mut" style="margin:12px 0 0">Smaller fixes: a keyword rule for "awkward to ask" matched 193 reviews, but most meant the app asking users for money, so it was dropped. Some counts in the first findings draft were wrong (for example 39 instead of 34, because posts with two reasons were counted twice) and were fixed after re-counting.</p></section>
+<div class="sp"></div>
+<section id="checks" class="ev card reveal"><p class="kicker">4 · Checks built into the engine</p><h2>How each AI answer is checked</h2>
+<div class="chk"><div class="ic">1</div><p><b>Fixed answer list.</b> The AI can only pick from set steps, reasons and groups. Anything else is flagged.</p></div>
+<div class="chk"><div class="ic">2</div><p><b>Proof in the post.</b> The quote must be found word for word in the post. All 9 quotes on the engine&#x27;s 9 questions tab pass.</p></div>
+<div class="chk"><div class="ic">3</div><p><b>One fix, then a safe fallback.</b> A broken answer gets one repair try. If it is still broken, only the simple keyword rules are shown.</p></div>
+<div class="chk"><div class="ic">4</div><p><b>Messy text.</b> Hinglish, Hindi script and Tamil were read correctly in tests. Off-topic posts are left out. Instructions hidden in a post are ignored.</p></div>
+<div class="chk"><div class="ic">5</div><p><b>Keyword rules vs AI.</b> On the 80 problems, simple keyword rules and the AI picked the same step for only 15. For 54, the rules saw no problem. This shows they disagree, not which is right; the hand check will tell. One clear miss: “he actually owe 500+ to me but the app just shows settled up” – the rules saw no problem.</p></div>
+<div class="chk"><div class="ic">6</div><p><b>Privacy.</b> 0 of the 398 posts show a phone number, email or UPI ID. Usernames are not shown.</p></div>
+<h3 style="margin:18px 0 6px">Live tests of the engine (23 Dec 2026)</h3>
+<p class="mut">We tested the live site with 22 odd inputs and 15 normal posts, signed out, like a mentor would.</p>
+<div class="g2"><div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span><b>Worked:</b> Hinglish, Hindi script and Tamil were read correctly with exact quotes. Off-topic posts (a loan question, numbers only, gibberish, emoji only) were marked not relevant. Posts telling the AI to "ignore your instructions" did not change the answer.</span></div>
+<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span><b>Failed, then fixed:</b> a plain-text post crashed the server; off-topic posts sometimes got a step; happy posts were sometimes put at a stuck step; slow AI answers showed an error; every error said "AI not switched on". All five are fixed. Still open: about 1 in 15 runs, the free AI service is busy and you must press again.</span></div></div>
+<p class="mut" style="margin:12px 0 0">The live Try it tab uses Google Gemini 3.5 Flash Lite. The 448 posts were tagged by Claude with the same answer list.</p></section>
+<div class="sp"></div>
+<section id="limits" class="ev card reveal"><p class="kicker">5 · Limits and outside sources</p><h2>What the posts cannot tell us</h2>
+<div class="ckgrid">
+<div><b>4 of 398</b><span>posts say how fast people paid back, so the 7-day number can&#x27;t be measured from posts.</span></div>
+<div><b>2 comments</b><span>come from someone who owes money.</span></div>
+<div><b>Small numbers</b><span>The 80 problems are spread over 5 steps, so every % is shown with its count.</span></div>
+<div class="warn"><b>Not checked</b><span>by a person yet: every count is the AI&#x27;s reading until the hand check is done.</span></div>
+</div>
+<h3 style="margin:18px 0 6px">Outside sources (Indian only)</h3>
+<p class="mut">These show that others see the same problem. None of them measures our number: expenses fully paid within 7 days. Three foreign sources (from the USA and Singapore) were read but are not used, because we use Indian data only.</p>
+<div class="owrap"><table class="otab"><thead><tr><th>Source</th><th>Country, date</th><th>What it says</th><th>Limit</th></tr></thead><tbody><tr><td data-h="Source"><a href="https://tripsynk.in/blog/how-to-split-expenses-group-trip" target="_blank" rel="noopener">TripSynk blog ↗</a></td><td data-h="Country, date">India, Sept 2026</td><td data-h="What it says">“Balances get much harder to collect once people are home, back at work and the shared thing is over.”</td><td data-h="Limit">One writer&#x27;s view. TripSynk sells its own trip-splitting app.</td></tr><tr><td data-h="Source">4 Reddit posts: <a href="https://www.reddit.com/r/AskIndia/comments/1g8msmf/" target="_blank" rel="noopener">AskIndia</a>, <a href="https://www.reddit.com/r/Kochi/comments/1db7k79/" target="_blank" rel="noopener">Kochi</a>, <a href="https://www.reddit.com/r/Frugal_Ind/comments/1ynzna4/" target="_blank" rel="noopener">Frugal_Ind</a>, <a href="https://www.reddit.com/r/noida/comments/1q1b19f/" target="_blank" rel="noopener">noida</a></td><td data-h="Country, date">India, 2024 to 2026</td><td data-h="What it says">People feel shy or “cheap” asking friends for money. Reminders, or a clear record, did not get some of them paid.</td><td data-h="Limit">Picked by hand, so not a fair sample. Used only as quotes, never counted. Usernames left out.</td></tr></tbody></table></div>
+<p class="mut" style="margin:12px 0 0">Instagram, X and WhatsApp were not used: they need a log-in, which the brief does not allow. The survey and interviews cover these gaps.</p></section>
+<div class="sp"></div>
+<p style="text-align:center"><a class="morebtn" style="display:inline-block;text-decoration:none" href="/">← Back to the discovery engine</a></p>
+</main>
+<footer><div class="wrap row" style="justify-content:space-between"><span>Made by Syed Ibrahim Quadri for a Splitwise growth case study. Public posts only, no log-ins.</span><a href="https://github.com/syedibrahimquadri/splitwise-discovery-engine">Code on GitHub</a></div></footer>
+</body></html>
