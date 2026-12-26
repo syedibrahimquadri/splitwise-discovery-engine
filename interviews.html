@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview notes | Splitwise discovery engine</title>
+<meta name="theme-color" content="#06343A"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%23E8792B%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 font-family=%27Arial%27 font-weight=%27700%27 fill=%27%2306343A%27%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--deep:#06343A;--deep2:#0A4A50;--teal:#0B6E73;--aqua:#85CED1;--mist:#EAF6F6;--ink:#10343B;--mut:#56737A;--line:#DCEFEF;--sun:#FFC145;--orange:#7439DA;--amber:#3E0C94;--card:#fff;--r:26px;--sh:0 1px 2px rgba(6,52,58,.06),0 12px 32px -12px rgba(6,52,58,.18)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--mist);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em}
+a{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* hero */
+.hero{position:relative;background:radial-gradient(1200px 500px at 85% -10%,#138B90 0%,transparent 60%),radial-gradient(700px 400px at -10% 110%,#0E5E63 0%,transparent 60%),linear-gradient(160deg,var(--deep) 0%,var(--deep2) 100%);color:#fff;overflow:hidden;padding:34px 0 0}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,rgba(6,52,58,.35))}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px Inter,sans-serif;color:#CFEDEE}
+.brand i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--sun),var(--orange));display:grid;place-items:center;color:var(--deep);font-style:normal;font-weight:800}
+.badge{margin-left:auto;font:500 13px Inter,sans-serif;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:99px;color:#E6F6F6}
+.hgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center;padding:30px 0 34px;position:relative;z-index:1}
+.hero h1{font-size:clamp(34px,5.6vw,60px);line-height:1.02;margin:0 0 16px;font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--sun),#FFD98A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:#CDEAEB;max-width:560px;margin:0 0 24px}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);border-radius:18px;padding:12px 16px;min-width:130px}
+.pill b{display:block;font:700 26px/1.1 Inter,sans-serif;color:#fff}.pill span{font-size:13px;color:#BFE3E4}
+.scene{position:relative}
+.scene svg{width:100%;height:auto;display:block}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('animateMotion').forEach(a=>a.remove());
+/* tabs */
+.tabsbar{position:sticky;top:0;z-index:20;background:rgba(234,246,246,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;padding:10px 0;overflow-x:auto}
+.tabs button{flex:none;display:flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:0 20px;min-height:46px;font:600 15px Inter,sans-serif;background:transparent;color:var(--mut);cursor:pointer;transition:.2s}
+.tabs button svg{width:18px;height:18px}
+.tabs button[aria-selected=true]{background:var(--deep);color:#fff;box-shadow:0 8px 20px -8px rgba(6,52,58,.6)}
+.tabs button:hover:not([aria-selected=true]){background:#fff;color:var(--ink)}
+section.tab{padding:34px 0 80px}
+.hide{display:none!important}
+.card{background:var(--card);border-radius:var(--r);padding:26px;box-shadow:var(--sh)}
+.kicker{font:600 13px Inter,sans-serif;color:var(--teal);margin:0 0 6px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px}
+h3{font-size:19px;margin:0 0 6px;line-height:1.25}
+.mut{color:var(--mut)}
+.g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.sp{height:20px}
+/* try */
+textarea{width:100%;min-height:170px;font:16px/1.55 Inter,sans-serif;border:2px solid var(--line);border-radius:20px;padding:16px;background:#F7FCFC;color:var(--ink);resize:vertical;transition:.2s}
+textarea:focus{outline:0;border-color:var(--aqua);box-shadow:0 0 0 5px rgba(133,206,209,.35);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px;transition:.15s}
+.chip:hover{border-color:var(--aqua);transform:translateY(-1px)}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.go{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:99px;min-height:54px;padding:0 28px;font:700 16px Inter,sans-serif;background:linear-gradient(135deg,var(--teal),#0E8C92);color:#fff;cursor:pointer;box-shadow:0 12px 24px -10px rgba(11,110,115,.7);transition:.2s}
+.go:hover{transform:translateY(-2px)}.go:disabled{opacity:.6;transform:none}
+.go svg{width:20px;height:20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.count{margin-left:auto;font-size:13px;color:var(--mut)}
+.res{position:relative;overflow:hidden}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.f{background:#F4FAFA;border-radius:16px;padding:12px 14px}
+.f small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.f b{font:600 15px Inter,sans-serif}
+.sk{height:14px;border-radius:8px;background:linear-gradient(90deg,#E3F2F2,#F4FAFA,#E3F2F2);background-size:200% 100%;animation:sh 1.6s infinite;margin-top:6px}
+@keyframes sh{to{background-position:-200% 0}}
+.mini{display:flex;align-items:center;margin:16px 0 6px}
+.mini span{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut);text-align:center;position:relative}
+.mini span::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.mini span:first-child::before{display:none}
+.mini i{width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid var(--line);z-index:1;display:grid;place-items:center;font-style:normal;font:700 13px Inter,sans-serif;color:var(--mut)}
+.mini span.hit{color:var(--ink);font-weight:600}.mini span.hit i{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 0 0 6px rgba(116,57,218,.2)}
+.big{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#F0E8FD,#F6F1FE);border:1.5px solid #CBB5F2;border-radius:18px;padding:14px 16px;margin:10px 0}
+.big svg{flex:none;width:34px;height:34px}
+.big b{font:700 18px Inter,sans-serif;display:block;line-height:1.2}
+blockquote{overflow-wrap:anywhere;margin:12px 0 0;padding:14px 16px;border-radius:16px;background:var(--deep);color:#E8F7F7;font-style:italic;position:relative}
+.ok{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;color:#0B6E73;background:#E2F4F3;border-radius:99px;padding:4px 10px}
+.bad{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;color:var(--amber);background:#EDE4FD;border-radius:99px;padding:4px 10px}
+.note{border-radius:18px;padding:14px 16px;background:#F3EDFE;border:1.5px solid #CFBCF0;color:#290863;display:flex;gap:12px;align-items:flex-start}
+.note svg{flex:none;width:22px;height:22px;margin-top:2px}
+.rules{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+.tag{display:inline-flex;align-items:center;background:#F1F8F8;border:1px solid var(--line);border-radius:99px;padding:3px 11px;margin:3px 5px 3px 0;font:500 13px Inter,sans-serif;color:var(--ink)}
+.tag.step{background:var(--deep);color:#fff;border-color:var(--deep)}
+.ty{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 11px 3px 8px;margin:3px 5px 3px 0;font:600 13px Inter,sans-serif;color:#fff}
+.ty.pr{background:#0B6E73}.ty.be{background:#561FB5}.ty.tr{background:#3E6FB0}.ty.mo{background:#F2C14E;color:#3A2A00}.ty.un{background:#E3ECEC;color:#3E5A60}
+.tbar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 9.5em;gap:12px;align-items:center;padding:8px 0}
+.tbar .t{font-size:14px;font-weight:600;line-height:1.3}.tbar .t small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.tstack{display:flex;height:18px;border-radius:99px;overflow:hidden;background:#EEF7F7}.tstack i{display:block;height:100%;transition:width .7s}
+.tbar b{font:600 13.5px Inter,sans-serif;text-align:right;line-height:1.3}
+.tkey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0 6px}
+.tkey div{border-radius:18px;padding:14px;background:#F4FAFA}.tkey b{display:block;font:700 26px Inter,sans-serif}.tkey p{font-size:13px;color:var(--mut);line-height:1.35;margin:0}
+.tkey .ty{margin:0 0 6px}
+@media (max-width:900px){.tkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.tbar{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.tbar .tstack{grid-column:1/-1;grid-row:2}}
+.tag.warm{background:#EDE4FD;border-color:#CBB5F2;color:#2F0971}
+/* results */
+.hl{background:linear-gradient(135deg,var(--deep),#0B5C61);color:#fff;border-radius:var(--r);padding:30px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;box-shadow:var(--sh)}
+.hl .num{font:800 clamp(54px,8vw,88px)/1 Inter,sans-serif;background:linear-gradient(180deg,#fff,var(--aqua));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl h2{color:#fff}.hl p{color:#CDEAEB;margin:0}
+.toggle{display:inline-flex;align-items:center;gap:12px;cursor:pointer;user-select:none;font:600 14px Inter,sans-serif;background:#F1F8F8;border-radius:99px;padding:6px 14px 6px 6px;border:1.5px solid var(--line)}
+.toggle input{appearance:none;width:46px;height:28px;border-radius:99px;background:#C9DFE0;position:relative;cursor:pointer;transition:.2s;margin:0}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked{background:var(--teal)}.toggle input:checked::after{left:21px}
+.journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end;margin-top:22px}
+.st{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.col{width:100%;max-width:120px;height:230px;border-radius:22px;background:repeating-linear-gradient(135deg,#F1F8F8 0 8px,#EAF4F4 8px 16px);position:relative;overflow:hidden}
+.col i{position:absolute;left:0;right:0;bottom:0;border-radius:22px;background:linear-gradient(180deg,var(--aqua),var(--teal));transition:height .7s cubic-bezier(.2,.8,.2,1)}
+.col.top i{background:linear-gradient(180deg,#A272F4,var(--orange))}
+.col b{position:absolute;left:0;right:0;top:10px;font:800 22px Inter,sans-serif;color:var(--deep);z-index:1}
+.st .ic{width:44px;height:44px;border-radius:14px;background:var(--mist);display:grid;place-items:center;color:var(--teal)}
+.st .ic svg{width:22px;height:22px}
+.st strong{font:600 14px/1.25 Inter,sans-serif}.st small{color:var(--mut);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.rbar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;padding:7px 0}
+.rbar .t{font-size:14px;font-weight:500;line-height:1.3}
+.rbar .tr{height:14px;background:#EEF7F7;border-radius:99px;overflow:hidden}
+.rbar .tr i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .7s}
+.rbar .tr i.w{background:repeating-linear-gradient(135deg,var(--orange) 0 6px,#9161E4 6px 12px)}
+.rbar b{font:700 15px Inter,sans-serif;text-align:right}
+.gcard{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+.gtop{display:flex;align-items:center;gap:12px}
+.gic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#E2F4F3,#F2FAFA);color:var(--teal)}
+.gic svg{width:24px;height:24px}
+.gtop h3{margin:0}.gtop small{color:var(--mut)}
+.ring{margin-left:auto;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:700 14px Inter,sans-serif;color:var(--deep);position:relative}
+.ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+.ring span{position:relative}
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#EEF7F7}
+.stack i{display:block;height:100%}
+.gk{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}
+.gk span{display:inline-flex;align-items:center;gap:5px}.gk i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.gnote{font-size:14px;color:var(--ink);margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}
+select,input[type=search]{font:15px Inter,sans-serif;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:0 12px}
+input[type=search]{flex:1 1 220px}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+.post{background:#fff;border-radius:20px;padding:18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px;border-top:5px solid var(--aqua)}
+.post.prob{border-top-color:var(--orange)}
+.post .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);font-weight:600}
+.post .stars{color:#4D0FB8;letter-spacing:1px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--teal);text-decoration:underline;cursor:pointer}
+.post p{margin:0;font-size:15px;overflow-wrap:anywhere}
+.morebtn{display:block;margin:20px auto 0;border:1.5px solid var(--line);background:#fff;border-radius:99px;min-height:48px;padding:0 26px;font:600 15px Inter,sans-serif;color:var(--ink);cursor:pointer}
+/* how */
+.funnel{display:grid;gap:10px;margin-top:20px}
+.fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:center}
+.fbar{height:62px;border-radius:18px;display:flex;align-items:center;padding:0 18px;color:#fff;font:800 24px Inter,sans-serif;background:linear-gradient(90deg,var(--deep),var(--teal));box-shadow:var(--sh);transition:width .8s}
+.fbar.l{background:linear-gradient(90deg,var(--teal),#3FA7AB)}.fbar.s{background:linear-gradient(90deg,var(--orange),#986AE7)}
+.fs p{margin:0;font-size:15px}.fs p b{font-family:Inter,sans-serif}
+.qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin-top:18px}
+.qc{background:#fff;border-radius:var(--r);padding:22px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px}
+.qc .qn{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.qc h3{margin:0;font-size:17px;line-height:1.35}.qc .num{flex:none;width:30px;height:30px;border-radius:10px;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 14px Inter,sans-serif}
+.qc p{margin:0;font-size:15px}.qc .big2{font:700 15px Inter,sans-serif;color:var(--teal)}
+.qc q{display:block;quotes:none;background:#F4FAFA;border-left:4px solid var(--aqua);border-radius:12px;padding:10px 12px;font-style:italic;font-size:14.5px;overflow-wrap:anywhere}
+.qc q small{display:block;font-style:normal;color:var(--mut);font-size:12.5px;margin-top:4px}
+.ev{align-self:flex-start;border-radius:99px;padding:3px 11px;font:600 12.5px Inter,sans-serif}
+.ev.s{background:#DDF3EE;color:#0B5C57}.ev.m{background:#E6EEF8;color:#2D5590}.ev.l{background:#EDE4FD;color:#2F0971}
+.otab{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;margin-top:14px}
+.otab th{text-align:left;font:600 12.5px Inter,sans-serif;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line)}
+.otab td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.otab td b{font-family:Inter,sans-serif}.otab .no{color:#2F0971;font-weight:600}.otab .yes{color:#0B5C57;font-weight:600}
+.owrap{overflow-x:auto}
+.src td:nth-child(2),.src td:nth-child(3){white-space:nowrap}
+@media (max-width:700px){.otab thead{display:none}.otab tr{display:block;border:1px solid var(--line);border-radius:16px;padding:6px 10px;margin:10px 0}.otab td{display:block;border:0;padding:4px 0}.otab td[data-h]::before{content:attr(data-h)": ";font-weight:600;color:var(--mut);font-size:12.5px}}
+.chk{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk .ic{flex:none;width:40px;height:40px;border-radius:13px;background:#E2F4F3;color:var(--teal);display:grid;place-items:center;font:700 16px Inter,sans-serif}
+.chk .ic svg{width:20px;height:20px}
+.chk p{margin:0;font-size:15px}.chk b{font-family:Inter,sans-serif;font-weight:600}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.vs div{border-radius:18px;padding:16px;background:#F4FAFA}
+.vs div.a{background:linear-gradient(135deg,#E2F4F3,#F4FAFA);border:1.5px solid var(--aqua)}
+.vs small{font-weight:700;font-size:12px;color:var(--mut)}
+footer{background:var(--deep);color:#BFE3E4;padding:28px 0;font-size:14px}
+footer a{color:#fff}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+button:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (max-width:900px){.hgrid{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.scene{max-width:560px}}
+@media (max-width:600px){.wrap{padding:0 16px}.hero{padding-top:22px}.lead{font-size:16px}.pill{min-width:0;flex:1 1 40%}.pill b{font-size:22px}
+.card{padding:20px}.hl{grid-template-columns:1fr;padding:24px}.journey{gap:6px}.col{height:170px;border-radius:16px}.col i{border-radius:16px}.col b{font-size:15px}.st strong{font-size:12px}.st small{font-size:11px}.st .ic{width:36px;height:36px}
+.rbar{grid-template-columns:minmax(0,1fr) 3em;gap:4px 10px}.rbar .tr{grid-column:1/-1;grid-row:2}.fields{grid-template-columns:1fr}.fs{grid-template-columns:1fr;gap:6px}.vs{grid-template-columns:1fr}.tabs button{padding:0 14px}.count{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
+
+/* compact type: smaller, calmer text that takes less space */
+body{font-size:14.5px;line-height:1.55}
+h1,h2,h3,.disp{letter-spacing:-.02em;font-weight:700}
+.hgrid{padding:22px 0 26px;gap:24px}
+.hero h1{font-size:clamp(28px,3.8vw,42px);line-height:1.08;margin:0 0 12px;font-weight:700}
+.lead{font-size:15.5px;margin:0 0 18px}
+.pill{padding:9px 13px;border-radius:14px;min-width:112px}.pill b{font-size:19px}.pill span{font-size:12px}
+.brand{font-size:14px}.badge{font-size:12px;padding:5px 10px}
+.tabs{padding:8px 0;gap:4px}.tabs button{min-height:38px;padding:0 14px;font-size:13.5px;font-weight:600}.tabs button svg{width:16px;height:16px}
+section.tab{padding:24px 0 56px}
+.card{padding:20px;border-radius:20px}
+.kicker{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin:0 0 4px}
+h2{font-size:clamp(18px,1.9vw,22px);line-height:1.25;margin:0 0 6px}
+h3{font-size:15.5px;line-height:1.3}
+.sp{height:14px}
+.g2,.g3{gap:14px}
+textarea{font-size:14.5px;min-height:130px;border-radius:14px;padding:12px 14px}
+.chips{margin:10px 0}.chip{font-size:13px;min-height:34px;padding:6px 12px}
+.go{min-height:44px;padding:0 20px;font-size:14.5px;font-weight:600}
+.count{font-size:12px}
+.big b{font-size:15.5px}
+.tag,.ty{font-size:12px;padding:2px 9px}
+.tkey b{font-size:20px}.tkey div{padding:12px;border-radius:14px}.tkey p{font-size:12.5px}
+.hl{padding:20px 22px;gap:18px;border-radius:20px}.hl .num{font-size:clamp(40px,5vw,58px);font-weight:700}.hl h2{font-size:clamp(17px,1.8vw,21px)}.hl p{font-size:14px}
+.col b{font-size:17px;font-weight:700}
+.fbar{height:46px;font-size:18px;font-weight:700;border-radius:14px}
+.rbar,.tbar{padding:5px 0}.rbar .t,.tbar .t{font-size:13px}.rbar b{font-size:13.5px}
+.post p{font-size:13.5px}
+.qa{gap:14px;margin-top:14px}.qc{padding:18px;gap:8px;border-radius:18px}.qc h3{font-size:15px}.qc p{font-size:13.5px}.qc .big2{font-size:13.5px;font-weight:600}.qc q{font-size:13.5px}.qc .num{width:26px;height:26px;font-size:12.5px;border-radius:8px}
+.chk{padding:9px 0}.chk p{font-size:14px}.chk .ic{width:34px;height:34px;border-radius:10px;font-size:14px}
+.otab{font-size:13px}.otab td{padding:9px 8px}
+.note{font-size:13.5px}
+p{margin:.4em 0}
+.scene{max-width:440px;justify-self:end;width:100%}
+.col{height:170px;border-radius:14px}.col i{border-radius:14px}
+.toggle{font-size:13px;padding:6px 12px 6px 6px}
+.st strong{font-size:13px}.st small{font-size:12px}
+@media (max-width:900px){.scene{justify-self:start;max-width:400px}}
+@media (max-width:600px){body{font-size:14px}.hero h1{font-size:26px}.lead{font-size:14px;margin-bottom:14px}.card{padding:16px}.tabs button{padding:0 11px;font-size:13px}.scene{display:none}.hgrid{padding:16px 0 18px}.pills{flex-wrap:nowrap;gap:6px}.pill{flex:1 1 0;min-width:0;padding:8px 10px}.pill b{font-size:16px}.pill span{font-size:11px;line-height:1.3;display:block}.badge{display:none}.brand{font-size:13.5px}.tabs button svg{display:none}.tabs button{padding:0 10px;font-size:13px;min-height:34px}}
+.hero{background:radial-gradient(900px 420px at 85% -10%,#BFE6E8 0%,transparent 60%),linear-gradient(160deg,#F3FBFB 0%,#DDF1F2 100%)!important;color:var(--ink)!important}
+.hero::after{display:none}.hero h1{color:#0B2A30!important}.hero h1 em{background:none!important;color:#561FB5!important;-webkit-text-fill-color:#561FB5}
+.lead{color:#46636A!important}.pill{background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(6,52,58,.06),0 8px 20px -10px rgba(6,52,58,.18)}.pill b{color:#0B6E73!important}.pill span{color:#56737A!important}
+.brand{color:#0B2A30!important}.badge{background:#fff!important;color:#0B6E73!important;border-color:#CFEDEE!important}
+.scene svg text{fill:#10343B}body{background:#F6FBFB}
+.brand i{background:linear-gradient(135deg,#FFC145,#E8792B)!important;color:#06343A!important}
+
+.nflow{display:flex;align-items:stretch;gap:8px;margin-top:12px;flex-wrap:wrap}.nflow div{flex:1 1 140px;background:#F1F8F8;border-radius:14px;padding:10px 12px}.nflow div.on{background:var(--orange);color:#fff}.nflow div.on span{color:#F1EAFE}
+.nflow b{display:block;font:700 20px Inter,sans-serif}.nflow span{font-size:12.5px;color:var(--mut);line-height:1.35;display:block}.nflow em{font-style:normal;font-weight:700;color:var(--mut);align-self:center}
+@media (max-width:600px){.nflow em{display:none}.nflow div{flex:1 1 40%}}
+.pills{flex-wrap:nowrap;max-width:460px}.pills .pill{flex:1 1 0;min-width:0}
+.seg{display:inline-flex;background:#EEF5F5;border:1.5px solid var(--line);border-radius:99px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:99px;padding:7px 14px;font:600 13.5px Inter,sans-serif;color:var(--mut);cursor:pointer;min-height:34px}
+.seg button[aria-checked="true"]{background:var(--deep);color:#fff;box-shadow:0 2px 8px -2px rgba(6,52,58,.35)}
+@media (max-width:600px){.seg{margin-top:10px;width:100%}.seg button{flex:1;padding:7px 8px;font-size:12.5px}}
+.journey{align-items:start}
+.goal{margin:0 0 14px;max-width:560px;background:rgba(255,255,255,.75);border-radius:14px;padding:10px 14px;font-size:13.5px;line-height:1.45}.goal b{color:var(--deep)}
+.hlinks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;font-weight:600}.hlinks a{color:var(--teal);text-decoration:none}.hlinks a:hover{text-decoration:underline}
+.ckgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}.ckgrid div{background:#F1F8F8;border-radius:14px;padding:12px 14px}.ckgrid b{display:block;font:700 20px Inter,sans-serif;color:var(--deep)}.ckgrid span{font-size:13px;color:var(--mut);line-height:1.4;display:block}.ckgrid div.warn b{color:var(--sun)}
+.score{font-weight:700;color:var(--deep);font-size:16px}.score small{display:block;font-weight:400;color:var(--mut);font-size:11.5px;white-space:nowrap}.dl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.dl a{font:600 13px Inter,sans-serif;color:var(--deep);background:#F1F8F8;border-radius:99px;padding:7px 14px;text-decoration:none}.dl a:hover{background:#E3F0F0}
+.why{margin-top:12px;max-width:560px;background:rgba(255,255,255,.75);border-radius:14px;padding:8px 14px;font-size:13.5px;color:var(--ink)}
+.why summary{cursor:pointer;font-weight:600;color:var(--teal);padding:2px 0}.why ol{margin:8px 0 4px;padding-left:20px}.why li{margin:0 0 6px}.why p{margin:0 0 4px;color:var(--mut)}
+</style>
+<style>
+.ev-nav{display:flex;flex-wrap:wrap;gap:6px 8px;padding:10px 0}.ev-nav a{font:600 13.5px Inter,sans-serif;color:var(--ink);text-decoration:none;border-radius:99px;padding:8px 14px;background:#fff;box-shadow:0 1px 2px rgba(6,52,58,.06)}.ev-nav a.back{background:var(--deep);color:#fff}.ev-nav a:hover{background:#E3F0F0}.ev-nav a.back:hover{background:var(--deep);opacity:.9}
+.slot{border:2px dashed #B7CFD2;border-radius:16px;padding:16px;margin-top:12px;background:#FAFDFD}.slot b{font-size:15px}
+.stat{display:inline-block;background:var(--sun);color:#06343A;font-weight:700;border-radius:99px;padding:3px 12px;font-size:13px;margin-bottom:8px}
+.reveal{opacity:1;transform:none}
+section.ev{scroll-margin-top:16px}
+</style><style>
+.ev-nav{display:flex;flex-wrap:wrap;gap:6px 8px;padding:10px 0}.ev-nav a{font:600 13.5px Inter,sans-serif;color:var(--ink);text-decoration:none;border-radius:99px;padding:8px 14px;background:#fff;box-shadow:0 1px 2px rgba(6,52,58,.06)}.ev-nav a.back{background:var(--deep);color:#fff}
+.reveal{opacity:1;transform:none}
+.iq{margin:10px 0 0;padding:12px 16px;border-left:4px solid var(--teal);background:#F4FAFA;border-radius:0 12px 12px 0;font-size:15px;line-height:1.5}
+.otab td:first-child{width:200px}
+</style></head><body>
+<header class="hero"><div class="wrap">
+<div class="brand"><i>₹</i>Splitwise discovery engine<span class="badge">Interview notes · Dec 2026</span></div>
+<div style="padding:18px 0 22px;max-width:760px">
+<h1>Interview notes: <em>5 people, 5 trips</em></h1>
+<p class="lead">What 5 people told us about sharing costs on a trip with friends. Names are left out. Everyone agreed that their answers can be used without their name. Made by Syed Ibrahim Quadri.</p>
+<div class="pills"><div class="pill"><b>5</b><span>interviews, all about a trip with friends</span></div><div class="pill"><b>1 of 5</b><span>trips took more than a week to pay back</span></div><div class="pill"><b>0 of 5</b><span>were the friend who paid first for the group</span></div></div>
+</div></div></header>
+<div class="tabsbar"><div class="wrap"><nav class="ev-nav" aria-label="Sections"><a class="back" href="/">← Back to the engine</a><a href="#how">How we did it</a><a href="#i1">1</a><a href="#i2">2</a><a href="#i3">3</a><a href="#i4">4</a><a href="#i5">5</a><a href="/evidence.html">AI Evidence Log</a></nav></div></div>
+<main class="wrap">
+<div class="sp"></div>
+<section id="how" class="ev card reveal"><p class="kicker">How we did it</p><h2>Who we asked, and how</h2>
+<p>Interview 1 came from our survey: the person said they were open to a chat. Each person's answers were written down in a shared document. Interview 1 used our first question list (8 questions), interviews 2 and 3 a list of 10, and interviews 4 and 5 a shorter list of 8 about one trip. The questions never suggested a reason, so people could tell their own story.</p>
+<p>Each card shows the trip, who paid first, how long the money took, what slowed it, and whether they feel shy to ask for money. Quotes are copied exactly as written, with no changes.</p>
+<div class="note" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span><b>Limits.</b> <b>None of the 5 was the friend who paid first for the group</b>, the person we now want to help. Four owed a friend money, and one paid before the trip. Only 1 of the 5 trips took more than a week. 5 people is a small number, so read these as stories, not proof.</span></div></section>
+<div class="sp"></div>
+<section id="i1" class="ev card reveal"><p class="kicker">Interview 1</p><h2>A trip where a friend paid for everything first</h2>
+<div class="owrap"><table class="otab"><tbody><tr><td data-h="What"><b>The trip</b></td><td data-h="Answer">A trip where a friend paid for everything first.</td></tr><tr><td data-h="What"><b>Group size</b></td><td data-h="Answer">Not said</td></tr><tr><td data-h="What"><b>Who paid first</b></td><td data-h="Answer">A friend paid for everything</td></tr><tr><td data-h="What"><b>Their side</b></td><td data-h="Answer">This person owed money and paid it back</td></tr><tr><td data-h="What"><b>How long it took</b></td><td data-h="Answer">About a week</td></tr><tr><td data-h="What"><b>What slowed it, or not</b></td><td data-h="Answer">Nothing much. Bills were added at the end of each day, partly because of the free daily limit in Splitwise. Small amounts are often left for about a month.</td></tr><tr><td data-h="What"><b>Shy to ask for money?</b></td><td data-h="Answer">Yes. Finds it very hard to ask for money back (an older story, not this trip).</td></tr></tbody></table></div>
+<p class="mut" style="margin:14px 0 4px">In their own words (copied exactly as written in the notes):</p><blockquote class="iq">“Because I am not able to ask back, I have stopped paying for things first.”</blockquote><blockquote class="iq">“Usually it was done by my friend, but I still had my own version on my WhatsApp just so I could cross-check.”</blockquote></section>
+<div class="sp"></div>
+<section id="i2" class="ev card reveal"><p class="kicker">Interview 2</p><h2>A 2-day trip to Mumbai, first time using Splitwise</h2>
+<div class="owrap"><table class="otab"><tbody><tr><td data-h="What"><b>The trip</b></td><td data-h="Answer">A 2-day trip to Mumbai, first time using Splitwise.</td></tr><tr><td data-h="What"><b>Group size</b></td><td data-h="Answer">6 people</td></tr><tr><td data-h="What"><b>Who paid first</b></td><td data-h="Answer">Several people paid</td></tr><tr><td data-h="What"><b>Their side</b></td><td data-h="Answer">This person owed money and paid on the last day</td></tr><tr><td data-h="What"><b>How long it took</b></td><td data-h="Answer">Everyone paid within 3 to 5 days</td></tr><tr><td data-h="What"><b>What slowed it, or not</b></td><td data-h="Answer">Marking it paid in the app came late. They could not find the "mark as settled" button and marked it the next day. No questions about the bills.</td></tr><tr><td data-h="What"><b>Shy to ask for money?</b></td><td data-h="Answer">Yes. Uncomfortable asking anyone, close friend or not.</td></tr></tbody></table></div>
+<p class="mut" style="margin:14px 0 4px">In their own words (copied exactly as written in the notes):</p><blockquote class="iq">“If someone owes me money, I feel very uncomfortable asking them or reminding them.”</blockquote><blockquote class="iq">“All the amount was paid immediately, but we marked it in the app late.”</blockquote></section>
+<div class="sp"></div>
+<section id="i3" class="ev card reveal"><p class="kicker">Interview 3</p><h2>A trip to Ooty</h2>
+<div class="owrap"><table class="otab"><tbody><tr><td data-h="What"><b>The trip</b></td><td data-h="Answer">A trip to Ooty. Everyone paid ₹3,000 before the trip to three friends, who handled travel and stay, food and tickets. Other costs each person paid alone.</td></tr><tr><td data-h="What"><b>Group size</b></td><td data-h="Answer">12 people</td></tr><tr><td data-h="What"><b>Who paid first</b></td><td data-h="Answer">Everyone paid before the trip</td></tr><tr><td data-h="What"><b>Their side</b></td><td data-h="Answer">Paid before the trip, so nothing was owed after</td></tr><tr><td data-h="What"><b>How long it took</b></td><td data-h="Answer">Nothing to pay back after the trip</td></tr><tr><td data-h="What"><b>What slowed it, or not</b></td><td data-h="Answer">Nothing. Costs were tracked in phone notes and a calculator, and there were "No surprise".</td></tr><tr><td data-h="What"><b>Shy to ask for money?</b></td><td data-h="Answer">Yes. Feels shy to ask (a story about a roommate, not this trip).</td></tr></tbody></table></div>
+<p class="mut" style="margin:14px 0 4px">In their own words (copied exactly as written in the notes):</p><blockquote class="iq">“We initially paid the whole amount before starting the trip.”</blockquote><blockquote class="iq">“Yes, It's ok to be owed a close friend as we have understanding, but with a new person there is always a room for awkwardness.”</blockquote></section>
+<div class="sp"></div>
+<section id="i4" class="ev card reveal"><p class="kicker">Interview 4</p><h2>A 4-day trip to Goa, using Splitwise</h2>
+<div class="owrap"><table class="otab"><tbody><tr><td data-h="What"><b>The trip</b></td><td data-h="Answer">A 4-day trip to Goa, using Splitwise. Bills were photographed and added at the end of each day.</td></tr><tr><td data-h="What"><b>Group size</b></td><td data-h="Answer">7 people</td></tr><tr><td data-h="What"><b>Who paid first</b></td><td data-h="Answer">One senior friend paid the big bills; others paid small ones</td></tr><tr><td data-h="What"><b>Their side</b></td><td data-h="Answer">This person owed ₹5,000 and paid it back by UPI</td></tr><tr><td data-h="What"><b>How long it took</b></td><td data-h="Answer">The longest bill (the stay) took 4 to 5 days</td></tr><tr><td data-h="What"><b>What slowed it, or not</b></td><td data-h="Answer">"Nothing stopped" the payment. Money owed was talked about openly in the group chat. A few times, this person has marked a bill as paid when it was not (not only on this trip).</td></tr><tr><td data-h="What"><b>Shy to ask for money?</b></td><td data-h="Answer">Not said. This person was the one who owed money.</td></tr></tbody></table></div>
+<p class="mut" style="margin:14px 0 4px">In their own words (copied exactly as written in the notes):</p><blockquote class="iq">“I don't like to have a due amount of others on me.”</blockquote><blockquote class="iq">“There were a few cases that I have marked done for payments which were due, and that got me into trouble.”</blockquote></section>
+<div class="sp"></div>
+<section id="i5" class="ev card reveal"><p class="kicker">Interview 5</p><h2>A trip to Ooty, about 3 months ago</h2>
+<div class="owrap"><table class="otab"><tbody><tr><td data-h="What"><b>The trip</b></td><td data-h="Answer">A trip to Ooty, about 3 months ago. One friend paid first and kept a record; the group used a notes app.</td></tr><tr><td data-h="What"><b>Group size</b></td><td data-h="Answer">6 people</td></tr><tr><td data-h="What"><b>Who paid first</b></td><td data-h="Answer">One friend paid first</td></tr><tr><td data-h="What"><b>Their side</b></td><td data-h="Answer">This person owed money and paid it back</td></tr><tr><td data-h="What"><b>How long it took</b></td><td data-h="Answer">10 to 11 days for petrol and toll costs; the rest went to plan</td></tr><tr><td data-h="What"><b>What slowed it, or not</b></td><td data-h="Answer">The petrol and toll (FASTag) total was not clear, because they drove much more than planned. They checked the amount before paying.</td></tr><tr><td data-h="What"><b>Shy to ask for money?</b></td><td data-h="Answer">No. The friend who paid asked for the money directly.</td></tr></tbody></table></div>
+<p class="mut" style="margin:14px 0 4px">In their own words (copied exactly as written in the notes):</p><blockquote class="iq">“Petrol charges and fast tag chargers, it took us 10 days to return back the amount because we were not sure about the petrol per/km and fast tag total amount”</blockquote><blockquote class="iq">“We planned a budget before a trip and everything was going according to the plan”</blockquote></section>
+<div class="sp"></div>
+<section class="ev card reveal"><p class="kicker">Summary</p><h2>What the 5 stories show together</h2>
+<div class="ckgrid">
+<div><b>3 of 5</b><span>feel shy or uncomfortable asking for money back. But they spoke about other times, not about these trips.</span></div>
+<div><b>1 of 5</b><span>trips was slow (10 to 11 days), because the petrol and toll total was not clear.</span></div>
+<div><b>2 of 5</b><span>had trouble marking a payment in the app: marked late, or marked paid by mistake.</span></div>
+<div><b>0 of 5</b><span>were the friend who paid first for the group. We still need to talk to them.</span></div>
+</div></section>
+<div class="sp"></div>
+<p style="text-align:center"><a class="morebtn" style="display:inline-block;text-decoration:none" href="/">← Back to the discovery engine</a></p>
+</main>
+<footer><div class="wrap row" style="justify-content:space-between"><span>Made by Syed Ibrahim Quadri for a Splitwise growth case study. Shared with permission, without names.</span><a href="https://github.com/syedibrahimquadri/splitwise-discovery-engine">Code on GitHub</a></div></footer>
+</body></html>
